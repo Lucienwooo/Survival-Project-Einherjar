@@ -53,7 +53,7 @@ form.addEventListener("submit", async (event) => {
   if (!form.reportValidity()) return
 
   if (!registrationUrl) {
-    announce("欄位檢查通過。此為本機預覽，沒有送出或建立帳號。", "info")
+    announce("欄位檢查通過。註冊服務尚未開放，資料未送出。", "info")
     password.value = ""
     confirmation.value = ""
     checkConfirmation()
