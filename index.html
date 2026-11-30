@@ -3,13 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="registration-endpoint" content="">
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/launcher-mark.png">
-  <link rel="stylesheet" href="style.css?v=marquee-2">
-  <script src="portal.js?v=3" defer></script>
-  <script src="register.js?v=portal" defer></script>
+  <link rel="stylesheet" href="style.css?v=guild-1">
+  <script src="portal.js?v=guild-1" defer></script>
+  <script src="register.js?v=guild-1" defer></script>
 </head>
 <body>
   <div class="launcher">
@@ -29,20 +28,23 @@
       </a>
       <a href="#guild" data-view="guild">公會</a>
       <a href="#shop" data-view="shop">商城</a>
+      <a href="#support" data-view="support">贊助</a>
     </nav>
     <div class="portal-layout">
       <aside class="portal-sidebar" aria-label="玩家入口">
         <section class="login-panel" aria-labelledby="login-title">
           <h2 id="login-title" class="launcher-band">帳號登入</h2>
           <div class="login-fields">
-            <fieldset disabled aria-describedby="login-status">
+            <p id="login-status" class="login-status" role="status">帳號與公會資料由開服主機管理。</p>
+            <a class="content-link" id="local-portal-link" href="http://127.0.0.1:7777/portal/#guild">在開服電腦開啟玩家入口</a>
+            <form id="login-form" method="post" hidden>
               <label for="login-account">遊戲帳號</label>
-              <input id="login-account" type="text" autocomplete="username">
+              <input id="login-account" name="account" type="text" required pattern="[A-Za-z0-9]{6,16}" maxlength="16" autocomplete="username">
               <label for="login-password">密碼</label>
-              <input id="login-password" type="password" autocomplete="current-password">
-              <button class="register-button" type="button">登入</button>
-            </fieldset>
-            <p id="login-status" class="login-status">網站登入尚未開放</p>
+              <input id="login-password" name="password" type="password" required minlength="6" maxlength="16" autocomplete="current-password">
+              <button id="login-submit" class="register-button" type="submit" disabled>登入</button>
+            </form>
+            <button id="logout" class="register-button" type="button" hidden>登出</button>
             <div class="login-links">
               <a href="#forgot" data-view="forgot">忘記密碼</a>
               <a href="#register" data-view="register">建立帳號</a>
@@ -63,7 +65,7 @@
           <p>歡迎來到彩虹冒險。到公告查看網站與遊戲近況。</p>
           <article class="portal-notice">
             <h2>官方網站已上線</h2>
-            <p>帳號申請頁可先查看申請格式。遊戲下載開放後，會放在左側的「遊戲下載」。</p>
+            <p>帳號申請與公會管理請從開服電腦的本機玩家入口開啟。</p>
             <a class="content-link" href="#announcements" data-view="announcements">查看公告</a>
           </article>
         </section>
@@ -76,18 +78,37 @@
         </section>
         <section class="portal-view" data-panel="guild" aria-labelledby="guild-title" hidden>
           <h1 id="guild-title" tabindex="-1">公會</h1>
-          <p>目前尚未開放網站上的公會名單與查詢。</p>
+          <div id="guild-content" aria-live="polite">
+            <p>請在開服電腦開啟本機玩家入口，登入後即可建立或管理公會。</p>
+          </div>
         </section>
         <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
           <h1 id="shop-title" tabindex="-1">商城</h1>
           <p>網站商城尚未開放。</p>
+        </section>
+        <section class="portal-view" data-panel="support" aria-labelledby="support-title" hidden>
+          <h1 id="support-title" tabindex="-1">贊助</h1>
+          <article class="portal-notice">
+            <h2>免費贊助</h2>
+            <p>透過以下分潤連結購物，可支持 ChroLens 和 Lucien 持續開發。</p>
+            <div class="guild-actions">
+              <a class="content-link" href="https://s.shopee.tw/3qLtXtL3XE" target="_blank" rel="noopener noreferrer">蝦皮分潤連結</a>
+              <a class="content-link" href="https://s.momoshop.com.tw/s/TtvTDUeB" target="_blank" rel="noopener noreferrer">MOMO 分潤連結</a>
+            </div>
+          </article>
+          <article class="portal-notice">
+            <h2>請 Lucien 喝杯飲料</h2>
+            <p>掃描 ChroLens 的付款 QR Code，或透過 PayPal 贊助。</p>
+            <img class="sponsor-qr" src="assets/sponsor-qr.png" alt="ChroLens 贊助付款 QR Code" width="512" height="512">
+            <a class="content-link" href="https://www.paypal.com/ncp/payment/EZ3B823665D82" target="_blank" rel="noopener noreferrer">使用 PayPal 贊助</a>
+          </article>
         </section>
         <section class="portal-view" data-panel="system" aria-labelledby="system-title" hidden>
           <h1 id="system-title" tabindex="-1">系統資訊</h1>
           <dl class="system-facts">
             <div><dt>遊戲名稱</dt><dd>Survival Project: Einherjar</dd></div>
             <div><dt>遊戲平台</dt><dd>Windows，透過 Launcher 啟動</dd></div>
-            <div><dt>帳號服務</dt><dd>網站登入與正式註冊尚未開放</dd></div>
+            <div><dt>帳號服務</dt><dd>由開服主機的本機玩家入口提供</dd></div>
           </dl>
         </section>
         <section class="portal-view" data-panel="download" aria-labelledby="download-title" hidden>
@@ -102,9 +123,9 @@
           <h1 id="register-title" tabindex="-1">建立冒險帳號</h1>
           <div class="status-display">
             <span class="status-light" aria-hidden="true"></span>
-            <span id="service-status">註冊服務尚未開放</span>
+            <span id="service-status">請在開服電腦的本機玩家入口註冊</span>
           </div>
-          <form id="register-form" class="portal-form" method="post">
+          <form id="register-form" class="portal-form" method="post" hidden>
             <label for="username">遊戲帳號</label>
             <input id="username" name="user_name" type="text" required pattern="[A-Za-z0-9]{6,16}"
               minlength="6" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false"

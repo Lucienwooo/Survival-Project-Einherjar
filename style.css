@@ -292,3 +292,29 @@ input {
   .launcher-header { min-height: 86px; }
   .brand-lockup { flex-wrap: wrap; }
 }
+[hidden] { display: none !important; }
+.guild-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.guild-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 0; }
+.guild-card { min-width: 0; padding: 13px; border: 1px solid var(--border); border-radius: 8px; background: #0a2441; }
+.guild-card h2, .guild-card h3 { margin: 0 0 10px; line-height: 1.3; }
+.guild-card p { margin: 8px 0; line-height: 1.5; color: #bcd6ed; overflow-wrap: anywhere; }
+.guild-card strong { font-size: 1.2rem; color: #ffe078; font-variant-numeric: tabular-nums; }
+.guild-card textarea, .guild-card select { width: 100%; padding: 8px; border: 1px solid #367eb6; border-radius: 6px; background: #071a31; color: inherit; font: inherit; }
+.guild-card input[type=checkbox] { width: auto; min-height: 0; margin-inline-start: 8px; }
+.guild-card textarea { min-height: 90px; resize: vertical; }
+.guild-card form { display: grid; gap: 8px; }
+.guild-list { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0; }
+.guild-list li { padding: 9px; border: 1px solid #23588a; border-radius: 6px; background: #0d3053; overflow-wrap: anywhere; }
+.guild-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.guild-actions .register-button, .guild-card > form .register-button { width: auto; min-height: 34px; padding: 5px 12px; }
+.guild-card .guild-remove { background: #6a2c34; border-color: #bd7373; color: white; }
+.guild-card .guild-title-form { margin-top: 6px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.guild-announcement { white-space: pre-wrap; }
+.guild-feedback { margin: 8px 0; color: #bce3ff; }
+.guild-feedback[data-error="true"] { color: #ffc0b7; }
+.sponsor-qr { display: block; width: min(100%, 210px); height: auto; background: #fff; margin: 10px 0; border-radius: 6px; }
+@media (max-width: 540px) {
+  .guild-grid { grid-template-columns: 1fr; }
+  .guild-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .guild-stats .guild-card { padding: 7px; }
+}

@@ -6,22 +6,8 @@ const confirmation = document.querySelector("#confirmation")
 const visibility = document.querySelector("#show-password")
 const submit = document.querySelector("#submit")
 const feedback = document.querySelector("#feedback")
-const endpointConfig = document.querySelector('meta[name="registration-endpoint"]').content.trim()
-function getRegistrationUrl() {
-  if (!endpointConfig) return ""
-  try {
-    const endpoint = new URL(endpointConfig, document.baseURI)
-    if (endpoint.protocol === "https:" ||
-        (endpoint.protocol === "http:" && ["localhost", "127.0.0.1"].includes(endpoint.hostname))) {
-      return endpoint.href
-    }
-  } catch {
-    // Leave the site in preview if its endpoint is misconfigured.
-  }
-  return ""
-}
-
-const registrationUrl = getRegistrationUrl()
+const registrationUrl = window.speLocalPortal ? "./register" : "";
+if (registrationUrl) form.hidden = false;
 
 if (registrationUrl) {
   const status = document.querySelector("#service-status")
@@ -68,7 +54,7 @@ form.addEventListener("submit", async (event) => {
     const response = await fetch(registrationUrl, {
       method: "POST",
       body: new URLSearchParams(new FormData(form)),
-      credentials: "omit",
+      credentials: "same-origin",
       redirect: "error",
       signal: AbortSignal.timeout(10000),
     })
@@ -86,9 +72,9 @@ form.addEventListener("submit", async (event) => {
   } catch {
     announce("無法連線到註冊服務，請稍後再試。", "error")
   } finally {
-    submit.disabled = false
+    submit.disabled = !registrationUrl
     form.removeAttribute("aria-busy")
   }
 })
 
-submit.disabled = false
+submit.disabled = !registrationUrl
