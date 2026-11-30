@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="registration-endpoint" content="">
+  <meta name="description" content="Survival Project: Einherjar（SPE）官方玩家帳號頁。">
+  <title>建立遊戲帳號｜Survival Project: Einherjar</title>
+  <link rel="icon" href="assets/launcher-mark.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="register.js" defer></script>
+</head>
+<body>
+  <main class="launcher" aria-labelledby="page-title">
+    <header class="launcher-header">
+      <div class="brand-lockup">
+        <img class="brand" src="assets/launcher-mark.png" alt="" width="206" height="76">
+        <span class="game-name">Survival Project: Einherjar</span>
+      </div>
+      <span class="project-mark" aria-label="專案縮寫 SPE">SPE</span>
+    </header>
+    <div class="launcher-band">REGISTRATION</div>
+    <nav class="launcher-tabs" aria-label="網站導覽">
+      <a href="./">首頁</a>
+      <a href="register.html" aria-current="page">帳號申請</a>
+      <a href="https://discord.gg/H2ZJGn9VNS">Discord</a>
+    </nav>
+    <div class="launcher-body">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <h1 id="page-title">建立冒險帳號</h1>
+          <p>建立遊戲帳號後，開啟 Launcher 就能用同一組帳密登入。</p>
+        </div>
+        <div class="status-display">
+          <span class="status-light" aria-hidden="true"></span>
+          <span id="service-status">註冊服務尚未開放</span>
+        </div>
+      </section>
+      <section class="account-panel" aria-labelledby="account-title">
+        <h2 id="account-title">帳號資料</h2>
+        <form id="register" method="post">
+          <label for="username">遊戲帳號</label>
+          <input id="username" name="user_name" type="text" required pattern="[A-Za-z0-9]{6,16}"
+            minlength="6" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false"
+            aria-describedby="account-hint">
+          <p class="hint" id="account-hint">6–16 個英文字母或數字。</p>
+          <label for="password">遊戲密碼</label>
+          <div class="password-field">
+            <input id="password" name="password" type="password" required pattern="[!-~]{6,16}"
+              minlength="6" maxlength="16" autocomplete="new-password" aria-describedby="password-hint">
+            <button id="show-password" class="show-password" type="button" aria-pressed="false">顯示</button>
+          </div>
+          <p class="hint" id="password-hint">6–16 個半形字元，不含空白。</p>
+          <label for="confirmation">確認密碼</label>
+          <input id="confirmation" type="password" required maxlength="16" autocomplete="new-password">
+          <button id="submit" class="register-button" type="submit" disabled>
+            <img src="assets/mushroom.png" alt="" width="26" height="26">
+            建立遊戲帳號
+          </button>
+          <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+    <footer class="launcher-footer">
+      <span>REALTIME ONLINE ACTION GAME</span>
+      <span>Survival Project: Einherjar</span>
+    </footer>
+  </main>
+</body>
+</html>

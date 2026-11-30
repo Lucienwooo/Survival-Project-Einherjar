@@ -61,9 +61,36 @@ body {
   background: linear-gradient(#2b8fd5, #094778 42%, #08325a 67%, #051d3a);
   border-block: 1px solid #072b52;
   text-shadow: 0 2px #071625;
+  text-transform: uppercase;
   font: 800 .78rem/1.1 Verdana, sans-serif;
   letter-spacing: .15em;
 }
+
+.launcher-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 8px 0;
+}
+
+.launcher-tabs a {
+  padding: 7px 14px;
+  border: 1px solid #3985bc;
+  border-radius: 5px;
+  background: linear-gradient(#176fb0, #0b4073);
+  color: #ebf7ff;
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.launcher-tabs a[aria-current="page"] {
+  border-color: #e6c34c;
+  color: #ffe078;
+  background: #092a4a;
+}
+
+.launcher-tabs a:hover { filter: brightness(1.16); }
 
 .launcher-body {
   display: grid;
@@ -107,6 +134,18 @@ h1 { margin: 0; color: #ffdc55; font-size: clamp(2rem, 5vw, 3rem); letter-spacin
 .is-online .status-light { background: #67ed87; box-shadow: 0 0 8px #67ed8780; }
 
 .account-panel { padding: clamp(20px, 4vw, 38px); }
+.home-body { min-height: 360px; }
+.home-links { display: grid; gap: 22px; }
+.home-link + .home-link { border-top: 1px solid #204979; padding-top: 22px; }
+.home-link h2 { margin-bottom: 8px; }
+.home-link p { margin: 0; color: #bcd6ed; line-height: 1.6; }
+.home-link .register-button { margin-top: 13px; text-decoration: none; }
+.home-link .discord-button {
+  border-color: #56a9df;
+  background: linear-gradient(#2d92d1, #1763ab 48%, #104979);
+  color: #eff8ff;
+  box-shadow: inset 0 2px #72bce8, 0 3px #0a1e2f;
+}
 h2 { margin: 0 0 22px; font-size: 1.375rem; }
 label { display: block; margin-bottom: 7px; font-size: .875rem; font-weight: 700; }
 input {
