@@ -1,6 +1,6 @@
 "use strict"
 
-const views = new Map([...document.querySelectorAll(".portal-view")].map(view => [view.id, view]))
+const views = new Map([...document.querySelectorAll("[data-panel]")].map(view => [view.dataset.panel, view]))
 const navigationLinks = document.querySelectorAll(".launcher-tabs [data-view], .portal-sidebar [data-view]")
 
 function showView(focusHeading = false) {
@@ -8,7 +8,7 @@ function showView(focusHeading = false) {
   const active = views.get(requested) || views.get("home")
   for (const view of views.values()) view.hidden = view !== active
   for (const link of navigationLinks) {
-    if (link.dataset.view === active.id) link.setAttribute("aria-current", "page")
+    if (link.dataset.view === active.dataset.panel) link.setAttribute("aria-current", "page")
     else link.removeAttribute("aria-current")
   }
   const heading = active.querySelector("h1")
