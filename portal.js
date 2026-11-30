@@ -92,8 +92,13 @@ function connectPlayerPortal() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, ...args }),
       })
-      const response = await fetch("./api", options)
-      const state = await response.json()
+      let response = await fetch("./api", options)
+      let state = await response.json()
+      if (!action && response.ok && state.user) {
+        response = await fetch("./api", { ...options, method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "refresh" }) })
+        state = await response.json()
+      }
       if (!response.ok) throw new Error(state.error || "本機玩家服務暫時無法使用。")
       if (action === "login") login.reset()
       render(state)
@@ -148,7 +153,7 @@ function connectPlayerPortal() {
       return
     }
 
-    const { guild, member, members, totals, history, applications } = state
+    const { guild, member, members, totals, history, applications, offlineTracking } = state
     const isLeader = member.role === "leader"
     content.append(element("h2", guild.name + " · " + roles[member.role]))
     const stats = element("div", undefined, "guild-grid guild-stats")
@@ -187,7 +192,9 @@ function connectPlayerPortal() {
       const form = element("form")
       form.append(field("公會人數上限", capacity), field("加入須經會長審核", check),
         field("未上線天數", offline), field("未獲得公會點數天數", noPoints))
-      form.append(element("p", "輸入 0 關閉該規則。遊戲活動資料尚未接通，設定暫未執行。"))
+      form.append(element("p", offlineTracking
+        ? "輸入 0 停用。重新讀取公會時檢查已記錄的遊戲登入。公會點數尚未接通。"
+        : "輸入 0 停用。遊戲登入與公會點數尚無紀錄，規則已儲存等待資料。"))
       submit(form, "儲存規則", () => update("rules", {
         capacity: capacity.valueAsNumber, approval: Number(check.checked),
         offline: offline.valueAsNumber, noPoints: noPoints.valueAsNumber,
@@ -197,7 +204,7 @@ function connectPlayerPortal() {
       const days = value => Number(value) ? value + " 天" : "停用"
       rules.append(element("p", "公會人數上限 " + guild.capacity + " 人"),
         element("p", "未上線 " + days(guild.offline_days) + "／未獲公會點數 " + days(guild.no_points_days)),
-        element("p", "自動剔除規則尚待遊戲活動資料接通。"))
+        element("p", offlineTracking ? "未上線以已記錄的遊戲登入計算。" : "自動剔除規則尚待遊戲活動資料接通。"))
     }
     settings.append(notice, rules)
     content.append(settings)
