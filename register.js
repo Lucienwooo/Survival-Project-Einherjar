@@ -1,6 +1,6 @@
 "use strict"
 
-const form = document.querySelector("#register")
+const form = document.querySelector("#register-form")
 const password = document.querySelector("#password")
 const confirmation = document.querySelector("#confirmation")
 const visibility = document.querySelector("#show-password")
@@ -24,8 +24,9 @@ function getRegistrationUrl() {
 const registrationUrl = getRegistrationUrl()
 
 if (registrationUrl) {
-  document.querySelector(".status-display").classList.add("is-online")
-  document.querySelector("#service-status").textContent = "開放帳號註冊"
+  const status = document.querySelector("#service-status")
+  status.parentElement.classList.add("is-online")
+  status.textContent = "開放帳號註冊"
 }
 
 visibility.addEventListener("click", () => {

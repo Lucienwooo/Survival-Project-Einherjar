@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="registration-endpoint" content="">
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/launcher-mark.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=portal">
+  <script src="portal.js" defer></script>
+  <script src="register.js" defer></script>
 </head>
 <body>
-  <main class="launcher" aria-labelledby="page-title">
+  <div class="launcher">
     <header class="launcher-header">
       <div class="brand-lockup">
         <img class="brand" src="assets/launcher-mark.png" alt="" width="206" height="76">
@@ -19,37 +22,106 @@
     </header>
     <div class="launcher-band">Survival Project: Einherjar</div>
     <nav class="launcher-tabs" aria-label="網站導覽">
-      <a href="./" aria-current="page">首頁</a>
-      <a href="register.html">帳號申請</a>
-      <a href="https://discord.gg/H2ZJGn9VNS">Discord</a>
+      <a href="#home" data-view="home" aria-current="page">
+        <img src="assets/mushroom.png" alt="" width="22" height="22">首頁
+      </a>
+      <a href="#announcements" data-view="announcements">公告</a>
+      <a href="#guild" data-view="guild">公會</a>
+      <a href="#system" data-view="system">系統資訊</a>
     </nav>
-    <div class="launcher-body home-body">
-      <section class="intro" aria-labelledby="page-title">
-        <div class="intro-copy">
-          <h1 id="page-title">SPE 官方首頁</h1>
-          <p>歡迎來到彩虹冒險。建立遊戲帳號後，即可用同一組帳密從 Launcher 登入。</p>
-        </div>
-      </section>
-      <section class="account-panel home-links" aria-label="玩家入口">
-        <div class="home-link">
-          <h2>帳號申請</h2>
-          <p>查看帳號格式與目前的註冊狀態。</p>
-          <a class="register-button" href="register.html">
-            <img src="assets/mushroom.png" alt="" width="26" height="26">
-            前往帳號申請
-          </a>
-        </div>
-        <div class="home-link">
-          <h2>Discord 社群</h2>
-          <p>加入 SPE 伺服器，和其他玩家交流。</p>
-          <a class="register-button discord-button" href="https://discord.gg/H2ZJGn9VNS">加入 Discord</a>
-        </div>
-      </section>
+    <div class="portal-layout">
+      <aside class="portal-sidebar" aria-label="玩家入口">
+        <section class="login-panel" aria-labelledby="login-title">
+          <h2 id="login-title" class="launcher-band">帳號登入</h2>
+          <div class="login-fields">
+            <fieldset disabled aria-describedby="login-status">
+              <label for="login-account">遊戲帳號</label>
+              <input id="login-account" type="text" autocomplete="username">
+              <label for="login-password">密碼</label>
+              <input id="login-password" type="password" autocomplete="current-password">
+              <button class="register-button" type="button">登入</button>
+            </fieldset>
+            <p id="login-status" class="login-status">網站登入尚未開放</p>
+            <div class="login-links">
+              <a href="#forgot" data-view="forgot">忘記密碼</a>
+              <a href="#register" data-view="register">建立帳號</a>
+            </div>
+          </div>
+        </section>
+        <nav class="sidebar-links" aria-label="遊戲資源">
+          <a href="#download" data-view="download">遊戲下載</a>
+          <a href="https://lucienwooo.github.io/Survival-Project-Data/">裝備圖鑑</a>
+          <a href="https://discord.gg/H2ZJGn9VNS">Discord</a>
+        </nav>
+      </aside>
+      <main id="portal-content" class="portal-content">
+        <section class="portal-view" id="home" aria-labelledby="home-title">
+          <h1 id="home-title" tabindex="-1">SPE 官方首頁</h1>
+          <p>歡迎來到彩虹冒險。到公告查看網站與遊戲近況。</p>
+          <article class="portal-notice">
+            <h2>官方網站已上線</h2>
+            <p>帳號申請頁可先查看申請格式。遊戲下載開放後，會放在左側的「遊戲下載」。</p>
+            <a class="content-link" href="#announcements" data-view="announcements">查看公告</a>
+          </article>
+        </section>
+        <section class="portal-view" id="announcements" aria-labelledby="announcements-title" hidden>
+          <h1 id="announcements-title" tabindex="-1">公告</h1>
+          <article class="portal-notice">
+            <h2>官網導覽更新</h2>
+            <p>首頁、公告、公會與系統資訊可從上方切換。左側提供帳號入口、遊戲下載、裝備圖鑑與 Discord。</p>
+          </article>
+        </section>
+        <section class="portal-view" id="guild" aria-labelledby="guild-title" hidden>
+          <h1 id="guild-title" tabindex="-1">公會</h1>
+          <p>目前尚未開放網站上的公會名單與查詢。</p>
+        </section>
+        <section class="portal-view" id="system" aria-labelledby="system-title" hidden>
+          <h1 id="system-title" tabindex="-1">系統資訊</h1>
+          <dl class="system-facts">
+            <div><dt>遊戲名稱</dt><dd>Survival Project: Einherjar</dd></div>
+            <div><dt>遊戲平台</dt><dd>Windows，透過 Launcher 啟動</dd></div>
+            <div><dt>帳號服務</dt><dd>網站登入與正式註冊尚未開放</dd></div>
+          </dl>
+        </section>
+        <section class="portal-view" id="download" aria-labelledby="download-title" hidden>
+          <h1 id="download-title" tabindex="-1">遊戲下載</h1>
+          <p>目前尚未開放公開下載。正式 Windows 安裝檔會發布在此頁。</p>
+        </section>
+        <section class="portal-view" id="forgot" aria-labelledby="forgot-title" hidden>
+          <h1 id="forgot-title" tabindex="-1">忘記密碼</h1>
+          <p>網站密碼重設尚未開放。</p>
+        </section>
+        <section class="portal-view" id="register" aria-labelledby="register-title" hidden>
+          <h1 id="register-title" tabindex="-1">建立冒險帳號</h1>
+          <div class="status-display">
+            <span class="status-light" aria-hidden="true"></span>
+            <span id="service-status">註冊服務尚未開放</span>
+          </div>
+          <form id="register-form" class="portal-form" method="post">
+            <label for="username">遊戲帳號</label>
+            <input id="username" name="user_name" type="text" required pattern="[A-Za-z0-9]{6,16}"
+              minlength="6" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false"
+              aria-describedby="account-hint">
+            <p class="hint" id="account-hint">6–16 個英文字母或數字。</p>
+            <label for="password">遊戲密碼</label>
+            <div class="password-field">
+              <input id="password" name="password" type="password" required pattern="[!-~]{6,16}"
+                minlength="6" maxlength="16" autocomplete="new-password" aria-describedby="password-hint">
+              <button id="show-password" class="show-password" type="button" aria-pressed="false">顯示</button>
+            </div>
+            <p class="hint" id="password-hint">6–16 個半形字元，不含空白。</p>
+            <label for="confirmation">確認密碼</label>
+            <input id="confirmation" type="password" required maxlength="16" autocomplete="new-password">
+            <button id="submit" class="register-button" type="submit" disabled>建立遊戲帳號</button>
+            <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </main>
     </div>
     <footer class="launcher-footer">
       <span>REALTIME ONLINE ACTION GAME</span>
       <span>Survival Project: Einherjar</span>
     </footer>
-  </main>
+  </div>
 </body>
 </html>
