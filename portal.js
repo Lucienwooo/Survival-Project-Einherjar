@@ -270,3 +270,68 @@ function connectPlayerPortal() {
   logout.addEventListener("click", () => update("logout"))
   update()
 }
+
+function connectSupport() {
+  const options = document.querySelector("#support-amount-options")
+  const custom = document.querySelector("#support-custom-button")
+  const field = document.querySelector("#support-custom-field")
+  const input = document.querySelector("#support-custom-amount")
+  const label = document.querySelector("#support-selected-amount")
+  const status = document.querySelector("#support-status")
+  const paypal = document.querySelector("#support-paypal-link")
+  const checkout = "https://www.paypal.com/ncp/payment/EZ3B823665D82"
+  const minimum = 50
+  let preset = minimum
+  const presets = [50, 100].map(amount => {
+    const element = document.createElement("button")
+    element.type = "button"
+    element.className = "register-button support-amount-btn"
+    element.textContent = "NT$" + amount
+    element.addEventListener("click", () => select(amount))
+    options.insertBefore(element, custom)
+    return [amount, element]
+  })
+
+  function update(showError = false) {
+    const raw = input.value.trim()
+    const amount = preset ?? (/^\d+$/.test(raw) ? Number(raw) : NaN)
+    const valid = Number.isSafeInteger(amount) && amount >= minimum
+    label.textContent = Number.isSafeInteger(amount)
+      ? "贊助金額：NT$" + amount.toLocaleString("zh-TW") : "贊助金額：尚未輸入"
+    if (!showError || valid) status.textContent = ""
+    else if (!raw) status.textContent = "請輸入贊助金額"
+    else if (!/^\d+$/.test(raw)) status.textContent = "請輸入整數金額（最低 NT$50）"
+    else status.textContent = "最低贊助金額為 NT$50"
+    paypal.href = valid ? checkout : "#"
+    paypal.setAttribute("aria-disabled", String(!valid))
+    paypal.classList.toggle("is-disabled", !valid)
+  }
+
+  function select(amount) {
+    preset = amount
+    for (const [value, element] of presets) element.setAttribute("aria-pressed", String(value === amount))
+    custom.setAttribute("aria-pressed", String(amount === null))
+    field.hidden = amount !== null
+    input.setAttribute("aria-required", String(amount === null))
+    if (amount === null) input.focus()
+    update()
+  }
+
+  custom.addEventListener("click", () => select(null))
+  input.addEventListener("beforeinput", event => {
+    if (event.inputType.startsWith("insert") && event.data && /\D/.test(event.data)) event.preventDefault()
+  })
+  input.addEventListener("paste", event => {
+    if (!/^\d+$/.test(event.clipboardData.getData("text"))) event.preventDefault()
+  })
+  input.addEventListener("input", () => update(true))
+  paypal.addEventListener("click", event => {
+    if (paypal.getAttribute("aria-disabled") === "true") {
+      event.preventDefault()
+      update(true)
+    }
+  })
+  select(minimum)
+}
+
+connectSupport()

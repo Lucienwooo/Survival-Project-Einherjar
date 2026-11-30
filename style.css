@@ -318,3 +318,10 @@ input {
   .guild-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .guild-stats .guild-card { padding: 7px; }
 }
+
+.support-amount-btn[aria-pressed="true"] { outline: 2px solid #ffe078; outline-offset: 2px; }
+.support-custom-field { display: grid; gap: 5px; width: min(100%, 230px); margin-block: 10px; }
+.support-paypal-btn { display: inline-block; }
+.support-paypal-btn[aria-disabled="true"] { color: var(--muted); cursor: default; }
+.support-section .support-status { color: #ffc0b7; }
+.support-status:empty { display: none; }
