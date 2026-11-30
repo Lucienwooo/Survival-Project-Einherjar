@@ -5,6 +5,9 @@
   background: #061327;
   --muted: #a7bed5;
   --border: #23588a;
+  --launcher-green: linear-gradient(#f6ff83, #dcec31 40%, #adc412 74%, #8da600);
+  --launcher-green-edge: #accb42;
+  --launcher-green-ink: #162c03;
 }
 
 * { box-sizing: border-box; }
@@ -67,6 +70,27 @@ body {
   letter-spacing: .15em;
 }
 
+.launcher-marquee {
+  container-type: inline-size;
+  overflow: hidden;
+  color: #dfca91;
+}
+.launcher-marquee span {
+  display: block;
+  width: max-content;
+  animation: launcher-marquee 16s linear -3s infinite;
+}
+.launcher-marquee:hover span { animation-play-state: paused; }
+
+@keyframes launcher-marquee {
+  from { transform: translateX(100cqw); }
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launcher-marquee span { animation: none; margin-inline: auto; }
+}
+
 .launcher-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -95,6 +119,15 @@ body {
   background: #092a4a;
 }
 
+.launcher-tabs .home-tab {
+  border-color: var(--launcher-green-edge);
+  background: var(--launcher-green);
+  color: var(--launcher-green-ink);
+  box-shadow: inset 0 1px #fcffab;
+}
+.launcher-tabs .home-tab[aria-current="page"] {
+  border-color: #e6c34c;
+}
 .launcher-tabs a:hover { filter: brightness(1.16); }
 
 .portal-layout {
@@ -143,6 +176,8 @@ body {
 }
 .sidebar-links a:hover { filter: brightness(1.12); }
 .sidebar-links a[aria-current="page"] { color: #ffe078; border-color: #e6c34c; }
+.sidebar-links .discord-link { display: flex; align-items: center; gap: .35em; }
+.discord-link img { height: .72em; height: 1cap; width: auto; }
 
 .portal-content {
   background: radial-gradient(ellipse at 5% 0%, #0a375f 0, transparent 67%), #021d35;
@@ -218,10 +253,10 @@ input {
   justify-content: center;
   gap: 10px;
   margin-top: 23px;
-  border: 2px solid #accb42;
+  border: 2px solid var(--launcher-green-edge);
   border-radius: 8px;
-  background: linear-gradient(#f6ff83, #dcec31 40%, #adc412 74%, #8da600);
-  color: #162c03;
+  background: var(--launcher-green);
+  color: var(--launcher-green-ink);
   box-shadow: inset 0 2px #fcffab, 0 3px #0a1e2f;
   font: inherit;
   font-weight: 900;
@@ -252,6 +287,7 @@ input {
   .portal-content { min-height: 240px; }
   .sidebar-links { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
   .sidebar-links a { padding-inline: 7px; text-align: center; }
+  .sidebar-links .discord-link { justify-content: center; }
   .launcher-header { min-height: 86px; }
   .brand-lockup { flex-wrap: wrap; }
 }

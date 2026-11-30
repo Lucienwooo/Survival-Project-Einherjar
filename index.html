@@ -7,8 +7,8 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/launcher-mark.png">
-  <link rel="stylesheet" href="style.css?v=portal">
-  <script src="portal.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=marquee">
+  <script src="portal.js?v=3" defer></script>
   <script src="register.js?v=portal" defer></script>
 </head>
 <body>
@@ -20,14 +20,15 @@
       </div>
       <span class="project-mark" aria-label="專案縮寫 SPE">SPE</span>
     </header>
-    <div class="launcher-band">Survival Project: Einherjar</div>
+    <div class="launcher-band launcher-marquee">
+      <span>Survival Project: Einherjar</span>
+    </div>
     <nav class="launcher-tabs" aria-label="網站導覽">
-      <a href="#home" data-view="home" aria-current="page">
+      <a class="home-tab" href="#home" data-view="home" aria-current="page">
         <img src="assets/mushroom.png" alt="" width="22" height="22">首頁
       </a>
-      <a href="#announcements" data-view="announcements">公告</a>
       <a href="#guild" data-view="guild">公會</a>
-      <a href="#system" data-view="system">系統資訊</a>
+      <a href="#shop" data-view="shop">商城</a>
     </nav>
     <div class="portal-layout">
       <aside class="portal-sidebar" aria-label="玩家入口">
@@ -51,7 +52,9 @@
         <nav class="sidebar-links" aria-label="遊戲資源">
           <a href="#download" data-view="download">遊戲下載</a>
           <a href="https://lucienwooo.github.io/Survival-Project-Data/">裝備圖鑑</a>
-          <a href="https://discord.gg/H2ZJGn9VNS">Discord</a>
+          <a class="discord-link" href="https://discord.gg/H2ZJGn9VNS">
+            <img src="assets/discord.svg" alt="" width="64" height="48">Discord
+          </a>
         </nav>
       </aside>
       <main id="portal-content" class="portal-content">
@@ -68,12 +71,16 @@
           <h1 id="announcements-title" tabindex="-1">公告</h1>
           <article class="portal-notice">
             <h2>官網導覽更新</h2>
-            <p>首頁、公告、公會與系統資訊可從上方切換。左側提供帳號入口、遊戲下載、裝備圖鑑與 Discord。</p>
+            <p>上方可切換首頁、公會與商城。左側提供帳號入口、遊戲下載、裝備圖鑑與 Discord。</p>
           </article>
         </section>
         <section class="portal-view" data-panel="guild" aria-labelledby="guild-title" hidden>
           <h1 id="guild-title" tabindex="-1">公會</h1>
           <p>目前尚未開放網站上的公會名單與查詢。</p>
+        </section>
+        <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
+          <h1 id="shop-title" tabindex="-1">商城</h1>
+          <p>網站商城尚未開放。</p>
         </section>
         <section class="portal-view" data-panel="system" aria-labelledby="system-title" hidden>
           <h1 id="system-title" tabindex="-1">系統資訊</h1>
