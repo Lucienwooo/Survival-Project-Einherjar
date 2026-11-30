@@ -155,7 +155,9 @@ function connectPlayerPortal() {
 
     const { guild, member, members, totals, history, applications, offlineTracking } = state
     const isLeader = member.role === "leader"
-    content.append(element("h2", guild.name + " · " + roles[member.role]))
+    const roleName = player => Number(player.is_officer) ? "幹部" : roles[player.role]
+    const canManageOfficers = isLeader || (member.role === "deputy" && Boolean(Number(guild.deputy_manage_officers)))
+    content.append(element("h2", guild.name + " · " + roleName(member)))
     const stats = element("div", undefined, "guild-grid guild-stats")
     for (const [title, value] of [
       ["公會人數", members.length + "／" + guild.capacity],
@@ -188,16 +190,20 @@ function connectPlayerPortal() {
     check.type = "checkbox"
     check.checked = Boolean(Number(guild.approval_required))
     const capacity = number(members.length, 1000, guild.capacity)
+    const deputyOfficers = element("input")
+    deputyOfficers.type = "checkbox"
+    deputyOfficers.checked = Boolean(Number(guild.deputy_manage_officers))
     if (isLeader) {
       const form = element("form")
       form.append(field("公會人數上限", capacity), field("加入須經會長審核", check),
-        field("未上線天數", offline), field("未獲得公會點數天數", noPoints))
+        field("未上線天數", offline), field("未獲得公會點數天數", noPoints),
+        field("允許副會長設定幹部及幹部稱號", deputyOfficers))
       form.append(element("p", offlineTracking
         ? "輸入 0 停用。重新讀取公會時檢查已記錄的遊戲登入。公會點數尚未接通。"
         : "輸入 0 停用。遊戲登入與公會點數尚無紀錄，規則已儲存等待資料。"))
       submit(form, "儲存規則", () => update("rules", {
         capacity: capacity.valueAsNumber, approval: Number(check.checked),
-        offline: offline.valueAsNumber, noPoints: noPoints.valueAsNumber,
+        offline: offline.valueAsNumber, noPoints: noPoints.valueAsNumber, deputyOfficers: Number(deputyOfficers.checked),
       }))
       rules.append(form)
     } else {
@@ -227,25 +233,38 @@ function connectPlayerPortal() {
     const roster = card("公會人員與稱號")
     const rosterList = element("ul", undefined, "guild-list")
     for (const player of members) {
-      const row = element("li", player.name + "　" + roles[player.role] + (player.title ? " · " + player.title : "")
+      const officer = Boolean(Number(player.is_officer))
+      const titles = [officer ? player.officer_title : "", player.title].filter(Boolean)
+      const row = element("li", player.name + "　" + roleName(player) + (titles.length ? " · " + titles.join("。") : "")
         + "　貢獻 " + format.format(player.points))
-      if (isLeader || Number(player.user_id) === Number(member.user_id)) {
-        const user = Number(player.user_id)
+      const user = Number(player.user_id)
+      if (user === Number(member.user_id)) {
         const form = element("form", undefined, "guild-title-form")
         const title = element("input")
-        Object.assign(title, { type: "text", maxLength: 24, value: player.title })
-        title.setAttribute("aria-label", player.name + " 的公會稱號")
+        Object.assign(title, { type: "text", maxLength: 24, value: player.title, placeholder: "個人稱號" })
+        title.setAttribute("aria-label", "我的個人稱號")
         form.append(title)
-        submit(form, "儲存稱號", () => update("title", { user, title: title.value }))
+        submit(form, "儲存個人稱號", () => update("title", { user, title: title.value }))
         row.append(form)
-        if (isLeader && player.role !== "leader") {
-          const actions = element("div", undefined, "guild-actions")
-          actions.append(button(player.role === "deputy" ? "撤銷副會長" : "設為副會長", () => update("deputy", { user })),
-            button("踢除", () => {
-              if (confirm("確定要移除 " + player.name + "？")) update("kick", { user })
-            }, { danger: true }))
-          row.append(actions)
-        }
+      }
+      if (canManageOfficers && player.role === "member") {
+        const form = element("form", undefined, "guild-title-form")
+        const title = element("input")
+        Object.assign(title, { type: "text", maxLength: 24, value: player.officer_title, placeholder: "幹部稱號" })
+        title.setAttribute("aria-label", player.name + " 的幹部稱號")
+        form.append(title)
+        submit(form, officer ? "儲存幹部稱號" : "設為幹部", () =>
+          update("officer", { user, enabled: 1, officerTitle: title.value }))
+        row.append(form)
+        if (officer) row.append(button("撤銷幹部", () => update("officer", { user, enabled: 0 })))
+      }
+      if (isLeader && player.role !== "leader") {
+        const actions = element("div", undefined, "guild-actions")
+        actions.append(button(player.role === "deputy" ? "撤銷副會長" : "設為副會長", () => update("deputy", { user })),
+          button("踢除", () => {
+            if (confirm("確定要移除 " + player.name + "？")) update("kick", { user })
+          }, { danger: true }))
+        row.append(actions)
       }
       rosterList.append(row)
     }
