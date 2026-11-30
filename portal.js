@@ -4,9 +4,112 @@ const views = new Map([...document.querySelectorAll("[data-panel]")].map(view =>
 const navigationLinks = document.querySelectorAll(".launcher-tabs [data-view], .portal-sidebar [data-view]")
 window.speLocalPortal = location.origin.startsWith("http://127.0.0.1:") && location.pathname.startsWith("/portal/")
 
+const portalNews = {
+  announcements: [
+    {
+      slug: "portal-access", date: "2026-12-01", title: "玩家入口與公會服務",
+      body: ["官網首頁提供公告、更新與公會排名。遊戲帳號與公會管理可在開服電腦的本機玩家入口使用。",
+        "本機玩家入口使用遊戲帳號登入。加入公會、編輯個人稱號及查看每週貢獻，可從公會分頁操作。"],
+    },
+    {
+      slug: "website-navigation", date: "2026-12-01", title: "官網導覽與社群入口",
+      body: ["上方可切換首頁、公會、商城與贊助。左側提供遊戲下載、裝備卡圖鑑與 Discord，方便查詢遊戲資料或加入社群。"],
+    },
+  ],
+  updates: [
+    {
+      slug: "home-and-server-status", date: "2026-12-01", title: "首頁公告、更新與公會排名",
+      body: ["公告與更新支援獨立連結，可以直接開啟單篇內文。公會排名採台灣時間，以本週累計積分排序。",
+        "開服電腦的玩家入口可查看登入服務及兩個開放頻道的實際連線狀態。"],
+    },
+    {
+      slug: "guild-titles", date: "2026-12-01", title: "公會幹部與個人稱號",
+      body: ["個人稱號由本人設定。會長可任免幹部，也可授權副會長設定幹部及幹部稱號。",
+        "幹部稱號和個人稱號在名單中分開管理、並列顯示。"],
+    },
+  ],
+}
+
+function makeNode(tag, text) {
+  const node = document.createElement(tag)
+  if (text !== undefined) node.textContent = text
+  return node
+}
+
+for (const list of document.querySelectorAll("[data-news-list]")) {
+  const category = list.dataset.newsList
+  for (const news of portalNews[category]) {
+    const row = makeNode("li")
+    const link = makeNode("a")
+    link.href = "#" + category + "/" + news.slug
+    const when = makeNode("time", news.date)
+    when.dateTime = news.date
+    link.append(when, makeNode("span", news.title))
+    row.append(link)
+    list.append(row)
+  }
+}
+
+function homeNewsView(requested) {
+  const [category, slug, extra] = requested.split("/")
+  if (!slug || extra !== undefined || !Object.hasOwn(portalNews, category)) return requested
+  const news = portalNews[category].find(entry => entry.slug === slug)
+  if (!news) return category
+  document.querySelector("#news-entry-title").textContent = news.title
+  const date = document.querySelector("#news-entry-date")
+  date.textContent = news.date
+  date.dateTime = news.date
+  document.querySelector("#news-entry-body").replaceChildren(...news.body.map(text => makeNode("p", text)))
+  document.querySelector("#news-entry-back").href = "#" + category
+  return "news-entry"
+}
+
+function setRankings(ranking, emptyMessage) {
+  const formatter = new Intl.NumberFormat("zh-TW")
+  for (const dest of document.querySelectorAll("[data-rankings]")) {
+    if (!ranking?.length) {
+      dest.replaceChildren(makeNode("p", emptyMessage))
+      continue
+    }
+    const table = makeNode("table")
+    const headings = table.createTHead().insertRow()
+    for (const text of ["排名", "公會", "本週積分", "會長"]) {
+      const header = makeNode("th", text)
+      header.scope = "col"
+      headings.append(header)
+    }
+    const body = table.createTBody()
+    ranking.forEach((entry, index) => {
+      const row = body.insertRow()
+      for (const text of [String(index + 1), entry.name, formatter.format(entry.points), entry.leader || "—"]) {
+        row.append(makeNode("td", text))
+      }
+    })
+    dest.replaceChildren(table)
+  }
+}
+
+async function refreshDashboard() {
+  const panel = document.querySelector("#server-status")
+  const text = document.querySelector("#server-status-text")
+  try {
+    const response = await fetch("./dashboard", { cache: "no-store", mode: "same-origin", signal: AbortSignal.timeout(3000) })
+    if (!response.ok) throw new Error("dashboard response")
+    const { services, ranking } = await response.json()
+    const online = [services.login, services.classic, services.einherjar].filter(Boolean).length
+    panel.dataset.status = online === 3 ? "online" : online ? "partial" : "offline"
+    text.textContent = online === 3 ? "登入與兩個頻道正常" : online ? "部分遊戲服務未就緒" : "遊戲服務離線"
+    setRankings(ranking, ranking === null ? "目前無法查詢公會排名。" : "本週尚無公會積分。")
+  } catch {
+    panel.dataset.status = "unknown"
+    text.textContent = "暫時無法查詢狀態"
+    setRankings(null, "目前無法查詢公會排名。")
+  }
+}
+
 function showView(focusHeading = false) {
   const requested = location.hash.slice(1)
-  const active = views.get(requested) || views.get("home")
+  const active = views.get(homeNewsView(requested)) || views.get("home")
   for (const view of views.values()) view.hidden = view !== active
   for (const link of navigationLinks) {
     if (link.dataset.view === active.dataset.panel) link.setAttribute("aria-current", "page")
@@ -20,7 +123,12 @@ function showView(focusHeading = false) {
 window.addEventListener("hashchange", () => showView(true))
 showView()
 
-if (window.speLocalPortal) connectPlayerPortal()
+if (window.speLocalPortal) {
+  connectPlayerPortal()
+  document.querySelector("#server-status-local").hidden = true
+  refreshDashboard()
+  window.setInterval(refreshDashboard, 30000)
+}
 
 function connectPlayerPortal() {
   const login = document.querySelector("#login-form")

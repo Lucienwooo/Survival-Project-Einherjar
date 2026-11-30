@@ -6,8 +6,8 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=support-2">
-  <script src="portal.js?v=guild-3" defer></script>
+  <link rel="stylesheet" href="style.css?v=home-1">
+  <script src="portal.js?v=home-1" defer></script>
   <script src="register.js?v=guild-1" defer></script>
 </head>
 <body>
@@ -58,22 +58,52 @@
             <img src="assets/discord.svg" alt="" width="64" height="48">Discord
           </a>
         </nav>
+        <section id="server-status" class="server-status" data-status="unknown" aria-labelledby="server-status-title">
+          <h2 id="server-status-title" class="launcher-band">伺服器狀態</h2>
+          <div class="server-indicator">
+            <span class="status-beacon" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="server-status-text" role="status">公開狀態來源尚未連接</span>
+          </div>
+          <a class="content-link" id="server-status-local" href="http://127.0.0.1:7777/portal/">在開服電腦查看狀態</a>
+        </section>
       </aside>
       <main id="portal-content" class="portal-content">
         <section class="portal-view" data-panel="home" aria-labelledby="home-title">
           <h1 id="home-title" tabindex="-1">SPE 官方首頁</h1>
-          <p>歡迎來到彩虹冒險。到公告查看網站與遊戲近況。</p>
-          <article class="portal-notice">
-            <h2>官方網站已上線</h2>
-            <p>帳號申請與公會管理請從開服電腦的本機玩家入口開啟。</p>
-            <a class="content-link" href="#announcements" data-view="announcements">查看公告</a>
-          </article>
+          <section class="portal-notice home-section" aria-labelledby="home-news-title">
+            <header><h2 id="home-news-title">公告</h2><a class="content-link" href="#announcements">全部公告</a></header>
+            <ul class="home-list" data-news-list="announcements"></ul>
+          </section>
+          <section class="portal-notice home-section" aria-labelledby="home-updates-title">
+            <header><h2 id="home-updates-title">更新</h2><a class="content-link" href="#updates">全部更新</a></header>
+            <ul class="home-list" data-news-list="updates"></ul>
+          </section>
+          <section class="portal-notice home-section" aria-labelledby="home-ranking-title">
+            <header><h2 id="home-ranking-title">公會排名</h2><a class="content-link" href="#rankings">本週排名</a></header>
+            <div class="rankings" data-rankings><p>公開排行榜資料尚未連接。</p></div>
+          </section>
         </section>
         <section class="portal-view" data-panel="announcements" aria-labelledby="announcements-title" hidden>
           <h1 id="announcements-title" tabindex="-1">公告</h1>
+          <ul class="home-list portal-notice" data-news-list="announcements"></ul>
+        </section>
+        <section class="portal-view" data-panel="updates" aria-labelledby="updates-title" hidden>
+          <h1 id="updates-title" tabindex="-1">更新</h1>
+          <ul class="home-list portal-notice" data-news-list="updates"></ul>
+        </section>
+        <section class="portal-view" data-panel="news-entry" aria-labelledby="news-entry-title" hidden>
+          <h1 id="news-entry-title" tabindex="-1"></h1>
           <article class="portal-notice">
-            <h2>官網導覽更新</h2>
-            <p>上方可切換首頁、公會與商城。左側提供帳號入口、遊戲下載、裝備圖鑑與 Discord。</p>
+            <time id="news-entry-date"></time>
+            <div id="news-entry-body"></div>
+            <a id="news-entry-back" class="content-link" href="#home">返回列表</a>
+          </article>
+        </section>
+        <section class="portal-view" data-panel="rankings" aria-labelledby="rankings-title" hidden>
+          <h1 id="rankings-title" tabindex="-1">公會排名</h1>
+          <article class="portal-notice">
+            <h2>本週公會積分</h2>
+            <div class="rankings" data-rankings><p>公開排行榜資料尚未連接。</p></div>
           </article>
         </section>
         <section class="portal-view" data-panel="guild" aria-labelledby="guild-title" hidden>
