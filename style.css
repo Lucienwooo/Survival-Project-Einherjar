@@ -350,3 +350,11 @@ input {
 .status-beacon i:nth-child(3) { animation-delay: .3s; }
 @keyframes server-beacon { 0%, 72%, 100% { transform: scaleY(.5); opacity: .6; } 36% { transform: scaleY(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .status-beacon i { animation: none; } }
+
+.member-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.member-facts div + div { border-top: 0; }
+.member-facts dd { overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+  .member-facts { grid-template-columns: 1fr; gap: 0; }
+  .member-facts div + div { border-top: 1px solid #204979; }
+}

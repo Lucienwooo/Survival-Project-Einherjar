@@ -13,7 +13,7 @@ const portalNews = {
     },
     {
       slug: "website-navigation", date: "2026-12-01", title: "官網導覽與社群入口",
-      body: ["上方可切換首頁、公會、商城與贊助。左側提供遊戲下載、裝備卡圖鑑與 Discord，方便查詢遊戲資料或加入社群。"],
+      body: ["上方可切換首頁、公會、會員、商城與贊助。左側提供遊戲下載、裝備卡圖鑑與 Discord，方便查詢遊戲資料或加入社群。"],
     },
   ],
   updates: [
@@ -140,6 +140,10 @@ function connectPlayerPortal() {
   feedback.setAttribute("role", "status")
   content.before(feedback)
   document.querySelector("#local-portal-link").hidden = true
+  document.querySelector("#member-local-link").hidden = true
+  document.querySelector("#member-access-message").textContent = "請使用左側欄位，以遊戲帳號登入。"
+  const memberAccess = document.querySelector("#member-access")
+  const memberProfile = document.querySelector("#member-profile")
   let busy = false
 
   function element(tag, text, style) {
@@ -228,7 +232,18 @@ function connectPlayerPortal() {
   }
 
   function render(state) {
-    login.hidden = Boolean(state.user)
+    const signedIn = Boolean(state.user)
+    memberAccess.hidden = signedIn
+    memberProfile.hidden = !signedIn
+    if (signedIn) {
+      const membership = state.member
+      document.querySelector("#member-account").textContent = state.user
+      document.querySelector("#member-guild").textContent = state.guild?.name || "尚未加入公會"
+      document.querySelector("#member-rank").textContent = membership
+        ? Number(membership.is_officer) ? (membership.officer_title || "幹部") : roles[membership.role]
+        : "—"
+    }
+    login.hidden = signedIn
     logout.hidden = !state.user
     loginStatus.textContent = state.user ? "已登入 " + state.user : "請用遊戲帳號登入。"
     content.replaceChildren()

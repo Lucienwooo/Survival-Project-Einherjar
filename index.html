@@ -6,8 +6,8 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=home-1">
-  <script src="portal.js?v=home-1" defer></script>
+  <link rel="stylesheet" href="style.css?v=member-1">
+  <script src="portal.js?v=member-1" defer></script>
   <script src="register.js?v=guild-1" defer></script>
 </head>
 <body>
@@ -27,6 +27,7 @@
         <img src="assets/mushroom.png" alt="" width="22" height="22">首頁
       </a>
       <a href="#guild" data-view="guild">公會</a>
+      <a href="#member" data-view="member">會員</a>
       <a href="#shop" data-view="shop">商城</a>
       <a href="#support" data-view="support">贊助</a>
     </nav>
@@ -111,6 +112,23 @@
           <div id="guild-content" aria-live="polite">
             <p>請在開服電腦開啟本機玩家入口，登入後即可建立或管理公會。</p>
           </div>
+        </section>
+        <section class="portal-view" data-panel="member" aria-labelledby="member-title" hidden>
+          <h1 id="member-title" tabindex="-1">會員</h1>
+          <div class="portal-notice" id="member-access">
+            <h2>帳號概覽</h2>
+            <p id="member-access-message">請在開服電腦開啟本機玩家入口，以遊戲帳號登入。</p>
+            <a class="content-link" id="member-local-link" href="http://127.0.0.1:7777/portal/#member">開啟本機會員頁</a>
+          </div>
+          <section class="portal-notice" id="member-profile" aria-labelledby="member-profile-title" hidden>
+            <h2 id="member-profile-title">帳號概覽</h2>
+            <dl class="system-facts member-facts">
+              <div><dt>遊戲帳號</dt><dd id="member-account"></dd></div>
+              <div><dt>所屬公會</dt><dd id="member-guild"></dd></div>
+              <div><dt>公會職位</dt><dd id="member-rank"></dd></div>
+            </dl>
+            <a href="#guild" class="content-link">前往公會</a>
+          </section>
         </section>
         <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
           <h1 id="shop-title" tabindex="-1">商城</h1>
