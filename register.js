@@ -7,9 +7,9 @@ const visibility = document.querySelector("#show-password")
 const submit = document.querySelector("#submit")
 const feedback = document.querySelector("#feedback")
 const registrationUrl = window.speLocalPortal ? "./register" : "";
-if (registrationUrl) form.hidden = false;
-
 if (registrationUrl) {
+  form.hidden = false
+  document.querySelector("#public-registration").hidden = true
   const status = document.querySelector("#service-status")
   status.parentElement.classList.add("is-online")
   status.textContent = "開放帳號註冊"
