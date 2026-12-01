@@ -185,24 +185,27 @@
           <h1 id="register-title" tabindex="-1">建立冒險帳號</h1>
           <div class="status-display">
             <span class="status-light" aria-hidden="true"></span>
-            <span id="service-status">開啟 SPE 主機的註冊頁即可建立遊戲帳號。</span>
+            <span id="service-status">請在 SPE 的 HTTPS 註冊頁輸入帳號和密碼。</span>
           </div>
-          <p id="public-registration"><a class="register-button" href="https://5090x.tailc3f34e.ts.net/register/" referrerpolicy="no-referrer">前往帳號註冊</a></p>
+          <div id="public-registration">
+            <p>帳號建立後即可用 Launcher 登入遊戲。</p>
+            <a class="register-button" href="https://5090x.tailc3f34e.ts.net/register/" referrerpolicy="no-referrer">前往帳號註冊</a>
+          </div>
           <form id="register-form" class="portal-form" method="post" hidden>
-            <label for="username">遊戲帳號</label>
-            <input id="username" name="user_name" type="text" required pattern="[A-Za-z0-9]{6,16}"
-              minlength="6" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false"
+            <label for="username">登入帳號</label>
+            <input id="username" name="user_name" type="text" required pattern="[A-Za-z0-9]{6,12}"
+              minlength="6" maxlength="12" autocomplete="username" autocapitalize="none" spellcheck="false"
               aria-describedby="account-hint">
-            <p class="hint" id="account-hint">6–16 個英文字母或數字。</p>
+            <p class="hint" id="account-hint">6–12 個英文字母或數字。</p>
             <label for="password">遊戲密碼</label>
             <div class="password-field">
-              <input id="password" name="password" type="password" required pattern="[!-~]{6,16}"
-                minlength="6" maxlength="16" autocomplete="new-password" aria-describedby="password-hint">
+              <input id="password" name="password" type="password" required pattern="[!-~]{6,12}"
+                minlength="6" maxlength="12" autocomplete="new-password" aria-describedby="password-hint">
               <button id="show-password" class="show-password" type="button" aria-pressed="false">顯示</button>
             </div>
-            <p class="hint" id="password-hint">6–16 個半形字元，不含空白。</p>
+            <p class="hint" id="password-hint">6–12 個半形字元，不含空白。</p>
             <label for="confirmation">確認密碼</label>
-            <input id="confirmation" type="password" required maxlength="16" autocomplete="new-password">
+            <input id="confirmation" type="password" required minlength="6" maxlength="12" autocomplete="new-password">
             <button id="submit" class="register-button" type="submit" disabled>建立遊戲帳號</button>
             <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
           </form>
