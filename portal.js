@@ -126,20 +126,171 @@ function setRankings(ranking, emptyMessage) {
   }
 }
 
+const serverRows = document.querySelectorAll("#server-status [data-server]")
+const serverIcons = new Map()
+const serverMotion = matchMedia("(prefers-reduced-motion: reduce)")
+const serverCounts = new Intl.NumberFormat("zh-TW")
+let serverIconTimer
+
+function drawServerIcons(phase = 0) {
+  clearTimeout(serverIconTimer)
+  let animated = false
+  for (const row of serverRows) {
+    const canvas = row.querySelector("canvas")
+    const frames = serverIcons.get(row.dataset.status)
+    canvas.hidden = !frames?.length
+    if (canvas.hidden) continue
+    const frame = serverMotion.matches ? 0 : phase % frames.length
+    canvas.getContext("2d").drawImage(frames[frame], 0, 0)
+    animated ||= frames.length > 1
+  }
+  if (animated && !serverMotion.matches && !document.hidden) {
+    serverIconTimer = setTimeout(() => drawServerIcons(phase + 1), 240)
+  }
+}
+
+async function decodeServerGif(encoded) {
+  const data = Uint8Array.from(atob(encoded), character => character.charCodeAt(0))
+  if (typeof ImageDecoder === "function") {
+    const decoder = new ImageDecoder({ type: "image/gif", data })
+    try {
+      await decoder.tracks.ready
+      const frames = []
+      for (let frameIndex = 0; frameIndex < decoder.tracks.selectedTrack.frameCount; frameIndex++) {
+        const { image } = await decoder.decode({ frameIndex })
+        frames.push(image)
+      }
+      return frames
+    } finally {
+      decoder.close()
+    }
+  }
+  return [await createImageBitmap(new Blob([data], { type: "image/gif" }))]
+}
+
+async function showServerArt() {
+  // Embedded copies from assets/server-* keep the public portal's existing same-origin proxy policy.
+  const titleArt = `
+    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
+  `
+  const lights = {
+    online: `
+    R0lGODlhGAAYAIIAAPT/wLjvcIzbZ014oSBXSQopRwcgOQQXKyH/C05FVFNDQVBFMi4wAwEAAAAh+QQAGgAAACwAAAAAGAAYAAAIqwANCBxIsKDBgwMHKFzI
+    EGHBAQUiSpw4wKFAiAUOaNyoMWJFhBg5ijzg8WBIkQBEliR4kiOBlyoLfDTQcuPLmzE/Qhx582YAlTozuuxJIIBRjjIvCtVItKhRmB2D2iRqNMBNAVGVurT6
+    8inOrDSXHqjqlCsBpFI5VvV6Fq1WkWShug0rVqPZkSvpjjzQFmlSlhH35jQZWDDJv4TrbswLcqJjxBYZSp5psfLBgAAh+QQBFQAIACwHAAgACgAJAIL0/8DF
+    +YCM22dNeKEgV0kKKUcHIDkEFysIIgARCBwoMABBggESHkSQ0ODBhgMdMpQIEWLEhhIvZkS4MCAAIfkEARQACAAsBwAIAAoACQCC9P/A3/+gjNtnTXihIFdJ
+    CilHByA5BBcrCCIAEQgcKDAAQYIBEh5EkNDgwYYDHTKUCBFixIYSL2ZEuDAgACH5BAEeAAgALAcACAAKAAkAgvT/wPD/sIzbZ014oSBXSQopRwcgOQQXKwgi
+    ABEIHCgwAEGCARIeRJDQ4MGGAx0ylAgRYsSGEi9mRLgwIAAh+QQBFAAIACwHAAgACgAJAIL0/8Df/6CM22dNeKEgV0kKKUcHIDkEFysIIgARCBwoMABBggES
+    HkSQ0ODBhgMdMpQIEWLEhhIvZkS4MCAAIfkEARUACAAsBwAIAAoACQCC9P/AxfmAjNtnTXihIFdJCilHByA5BBcrCCIAEQgcKDAAQYIBEh5EkNDgwYYDHTKU
+    CBFixIYSL2ZEuDAgADs=
+  `,
+    offline: `
+    R0lGODlhGAAYAIIAAPCHkU14oVUqQgopRwcgOQQXKwAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAGgAAACwAAAAAGAAYAAAIqAAJCBxIsKDBgwMDKFzI
+    EGHBAAMiSpwYwKFAiAMKaNyoMWJFhBg5iizg8WBIkQJEliR4kqOAlyoHfCTQcuPLmzE/Qhx58yYAlTozuhQAwCeAnxtlXhSq8eXRok9hdgxq02hUnCSpVnV6
+    tGdSrVWfdk35denIqE+Bmj1rlaNSmhFHFsCJtONbuExdjlyZMK5ct3dZ+v3L12BNwDNBTlwc2CHDx4ktSjYYEAAh+QQBFQAGACwJAAgACAAJAILxk5tNeKFV
+    KkIKKUcHIDkEFysAAAAAAAAIHgANCBwIQGBBgwASJjSgEGFDggshPmw4UeJAggYCAgAh+QQBFAAGACwJAAgACAAJAILzn6ZNeKFVKkIKKUcHIDkEFysAAAAA
+    AAAIHgANCBwIQGBBgwASJjSgEGFDggshPmw4UeJAggYCAgAh+QQBHgAGACwJAAgACAAJAIL4rrNNeKFVKkIKKUcHIDkEFysAAAAAAAAIHgANCBwIQGBBgwAS
+    JjSgEGFDggshPmw4UeJAggYCAgAh+QQBFAAGACwJAAgACAAJAILzn6ZNeKFVKkIKKUcHIDkEFysAAAAAAAAIHgANCBwIQGBBgwASJjSgEGFDggshPmw4UeJA
+    ggYCAgAh+QQBFQAGACwJAAgACAAJAILxk5tNeKFVKkIKKUcHIDkEFysAAAAAAAAIHgANCBwIQGBBgwASJjSgEGFDggshPmw4UeJAggYCAgA7
+  `,
+  }
+  await Promise.allSettled([
+    (async () => {
+      const title = document.querySelector(".server-status-title-art")
+      const data = Uint8Array.from(atob(titleArt), character => character.charCodeAt(0))
+      const image = await createImageBitmap(new Blob([data], { type: "image/png" }))
+      title.getContext("2d").drawImage(image, 0, 0)
+      image.close()
+      title.hidden = false
+      title.parentElement.dataset.art = ""
+    })(),
+    ...Object.entries(lights).map(async ([state, image]) => serverIcons.set(state, await decodeServerGif(image))),
+  ])
+  drawServerIcons()
+  serverMotion.addEventListener("change", () => drawServerIcons())
+  document.addEventListener("visibilitychange", () => drawServerIcons())
+}
+
+function setChannelStatus(services = {}, players = {}) {
+  let changed = false
+  for (const row of serverRows) {
+    const key = row.dataset.server
+    const online = services?.[key]
+    const status = online === true ? "online" : online === false ? "offline" : "unknown"
+    const count = players?.[key]
+    const knownCount = status === "online" && Number.isSafeInteger(count) && count >= 0
+    const state = status === "unknown" ? "狀態未知" : status === "offline" ? "離線" : knownCount ? "線上" : "線上・人數未知"
+    const label = row.querySelector("[data-server-state]")
+    const amount = row.querySelector("[data-server-count]")
+    const displayCount = knownCount ? `${serverCounts.format(count)} 人` : "—"
+    if (row.dataset.status !== status) {
+      row.dataset.status = status
+      changed = true
+    }
+    if (label.textContent !== state) label.textContent = state
+    if (amount.textContent !== displayCount) amount.textContent = displayCount
+  }
+  if (changed) drawServerIcons()
+}
+
 async function refreshDashboard() {
-  const panel = document.querySelector("#server-status")
-  const text = document.querySelector("#server-status-text")
   try {
     const response = await fetch("./dashboard", { cache: "no-store", mode: "same-origin", signal: AbortSignal.timeout(3000) })
     if (!response.ok) throw new Error("dashboard response")
-    const { services, ranking } = await response.json()
-    const online = [services.login, services.classic, services.einherjar].filter(Boolean).length
-    panel.dataset.status = online === 3 ? "online" : online ? "partial" : "offline"
-    text.textContent = online === 3 ? "登入與兩個頻道正常" : online ? "部分遊戲服務未就緒" : "遊戲服務離線"
+    const { services, players, ranking } = await response.json()
+    setChannelStatus(services, players)
     setRankings(ranking, ranking === null ? "目前無法查詢公會排名。" : "本週尚無公會積分。")
   } catch {
-    panel.dataset.status = "unknown"
-    text.textContent = "暫時無法查詢狀態"
+    setChannelStatus()
     setRankings(null, "目前無法查詢公會排名。")
   }
 }
@@ -171,14 +322,16 @@ if (!forwardPagesHome()) {
     if (!forwardPagesHome()) showView(true)
   })
   showView()
+  showServerArt()
   connectSupport()
   if (window.speLocalPortal || publicMemberPortal) {
     connectPlayerPortal()
-    document.querySelector("#server-status-local").hidden = true
     refreshDashboard()
     window.setInterval(refreshDashboard, 30000)
   } else if (pagesHome) {
     document.querySelector("#login-panel").hidden = true
+    document.querySelector("#server-status-portal").hidden = false
+    setChannelStatus()
   }
 }
 

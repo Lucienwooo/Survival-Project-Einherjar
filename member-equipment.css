@@ -85,21 +85,65 @@
 }
 
 .member-gear-slot .member-gear-name { margin: 0; color: #fff; font-weight: 700; }
-.member-gear-slot .member-gear-level { margin: 3px 0 8px; color: #f1cf85; font-size: .8rem; }
 .member-gear-slot .member-gear-pet { margin: 8px 0; font-size: .88rem; line-height: 1.55; }
 .member-gear-stats { flex: 1; margin: 0 0 8px; font-size: .83rem; }
 .member-gear-stats div { display: flex; justify-content: space-between; gap: 6px; padding-block: 2px; }
 .member-gear-stats dd { margin: 0; color: #e1f4ff; font-variant-numeric: tabular-nums; }
 .member-gear-skill { display: grid; gap: 3px; margin-top: 6px; color: #b7d4ef; font-size: .8rem; }
-.member-gear-skill select {
+.member-gear-resource { font-weight: 700; white-space: nowrap; }
+.member-gear-hp { color: #c6ff00; }
+.member-gear-mp { color: #e7009c; }
+.member-gear-bp { color: #1075bd; }
+.member-gear-maximum { color: #efb183; }
+.member-gear-skill-value {
+  display: block;
   min-width: 0;
-  width: 100%;
   padding: 6px;
   border: 1px solid #41698e;
   border-radius: 4px;
   background: #102a43;
   color: #eff8ff;
+}
+.member-gear-skill-dropdown { min-width: 0; }
+.member-gear-skill-dropdown summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #102a43;
+  border: 1px solid #41698e;
+  border-radius: 4px;
+  padding-right: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+.member-gear-skill-dropdown summary::-webkit-details-marker { display: none; }
+.member-gear-skill-dropdown summary::after { content: "▾"; color: #b7d4ef; }
+.member-gear-skill-dropdown summary .member-gear-skill-value { flex: 1; border: 0; }
+.member-gear-skill-menu {
+  max-height: 224px;
+  overflow: auto;
+  margin-top: 4px;
+  padding: 3px;
+  background: #0c233a;
+  border: 1px solid #41698e;
+  border-radius: 4px;
+}
+.member-gear-skill-option {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #eff8ff;
+  text-align: left;
   font: inherit;
+  cursor: pointer;
+}
+.member-gear-skill-option[aria-pressed="true"], .member-gear-skill-option:hover { background: #173d5d; }
+.member-gear-skill-dropdown summary:focus-visible, .member-gear-skill-option:focus-visible {
+  outline: 2px solid #c3eaff;
+  outline-offset: -2px;
 }
 
 .member-gear-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }

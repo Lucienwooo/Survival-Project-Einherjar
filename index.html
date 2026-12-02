@@ -6,12 +6,12 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=support-1">
-  <link rel="stylesheet" href="member-equipment.css?v=3">
+  <link rel="stylesheet" href="style.css?v=server-status-1">
+  <link rel="stylesheet" href="member-equipment.css?v=4">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
-  <script src="portal.js?v=spe-0-1-1-r7" defer></script>
+  <script src="portal.js?v=server-status-1" defer></script>
   <script src="register.js?v=public-1" defer></script>
-  <script type="module" src="member-equipment.js?v=4"></script>
+  <script type="module" src="member-equipment.js?v=5"></script>
 </head>
 <body>
   <div class="launcher">
@@ -75,17 +75,28 @@
         <nav class="sidebar-links" aria-label="遊戲資源">
           <a href="#download" data-view="download">遊戲下載</a>
           <a href="https://lucienwooo.github.io/Survival-Project-Data/">裝備圖鑑</a>
-          <a class="discord-link" href="https://discord.gg/H2ZJGn9VNS">
+          <a class="discord-link" href="https://discord.gg/ABYUDwbWJY">
             <img src="assets/discord.svg" alt="" width="64" height="48">Discord
           </a>
         </nav>
-        <section id="server-status" class="server-status" data-status="unknown" aria-labelledby="server-status-title">
-          <h2 id="server-status-title" class="launcher-band">伺服器狀態</h2>
-          <div class="server-indicator">
-            <span class="status-beacon" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span id="server-status-text" role="status">公開狀態來源尚未連接</span>
-          </div>
-          <a class="content-link" id="server-status-local" href="http://127.0.0.1:7777/portal/">在開服電腦查看狀態</a>
+        <section id="server-status" class="server-status" aria-labelledby="server-status-title">
+          <h2 id="server-status-title" class="launcher-band">
+            <span>伺服器狀態</span>
+            <canvas class="server-status-title-art" width="184" height="33" aria-hidden="true" hidden></canvas>
+          </h2>
+          <ul class="server-list" aria-live="polite" aria-atomic="true">
+            <li data-server="classic" data-status="unknown">
+              <span class="server-light" aria-hidden="true"><canvas width="24" height="24" hidden></canvas></span>
+              <span class="server-label"><strong>拉格納</strong><span data-server-state>查詢中</span></span>
+              <span class="server-count" data-server-count>—</span>
+            </li>
+            <li data-server="einherjar" data-status="unknown">
+              <span class="server-light" aria-hidden="true"><canvas width="24" height="24" hidden></canvas></span>
+              <span class="server-label"><strong>比約恩</strong><span data-server-state>查詢中</span></span>
+              <span class="server-count" data-server-count>—</span>
+            </li>
+          </ul>
+          <a class="content-link" id="server-status-portal" href="https://5090x.tailc3f34e.ts.net/register/portal/" hidden>查看即時狀態</a>
         </section>
       </aside>
       <main id="portal-content" class="portal-content">

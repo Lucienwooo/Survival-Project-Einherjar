@@ -18,6 +18,29 @@ function node(tag, className, text) {
   return element
 }
 
+// The archive highlights the strongest roll only when a skill has multiple values.
+const fixedSkillValues = new Set([106, 137, 180, 181, 182, 183, 311, 312, 313])
+
+function appendResourceText(element, text) {
+  let cursor = 0
+  for (const match of text.matchAll(/HP|MP|BP/g)) {
+    element.append(text.slice(cursor, match.index))
+    element.append(node("span", `member-gear-resource member-gear-${match[0].toLowerCase()}`, match[0]))
+    cursor = match.index + match[0].length
+  }
+  element.append(text.slice(cursor))
+}
+
+function appendSkillText(element, title, id, type) {
+  const detail = title.search(/[0-9]/)
+  if (detail < 0 || fixedSkillValues.has(id) || (type === "armor" && id === 310)) {
+    appendResourceText(element, title)
+    return
+  }
+  appendResourceText(element, title.slice(0, detail))
+  element.append(node("span", "member-gear-maximum", title.slice(detail)))
+}
+
 function button(text, className = "member-gear-button") {
   const element = node("button", className, text)
   element.type = "button"
@@ -110,6 +133,9 @@ function memberEquipment(root) {
     if (event.target !== dialog) positionPicker()
   }, { capture: true, passive: true })
   document.addEventListener("pointerdown", event => {
+    for (const dropdown of grid.querySelectorAll(".member-gear-skill-dropdown[open]")) {
+      if (!dropdown.contains(event.target)) dropdown.open = false
+    }
     if (!dialog.open || !dialog.hasAttribute("data-picker") || dialog.contains(event.target)
       || event.target.closest(".member-gear-card")) return
     focusAfterDialog = null
@@ -145,15 +171,72 @@ function memberEquipment(root) {
   function skillSelect(card, item, key, index) {
     const options = Object.entries(catalog.skills[card.type][index])
     const caption = `特殊技能 ${index + 1}`
-    const label = node("label", "member-gear-skill", caption)
-    const field = node("select")
-    field.append(new Option("未設定", "0"))
-    for (const [id, title] of options) field.append(new Option(title, id))
-    field.value = String(item[key])
-    field.disabled = options.length === 0 || Boolean(catalog.receipt)
-    field.addEventListener("change", () => { item[key] = Number(field.value) })
-    label.append(field)
-    return label
+    const field = node("div", "member-gear-skill")
+    const label = node("span", "", caption)
+    const display = node("span", "member-gear-skill-value")
+    const choices = [["0", "未設定"], ...options]
+    const update = () => {
+      const [id, title] = choices.find(([id]) => Number(id) === item[key]) ?? choices[0]
+      display.replaceChildren()
+      appendSkillText(display, title, Number(id), card.type)
+    }
+    update()
+    field.append(label)
+    if (options.length === 0 || catalog.receipt) {
+      field.append(display)
+      return field
+    }
+
+    const dropdown = node("details", "member-gear-skill-dropdown")
+    const trigger = node("summary")
+    label.id = `member-gear-${card.slot}-s${index + 1}-label`
+    display.id = `member-gear-${card.slot}-s${index + 1}-value`
+    trigger.append(display)
+    trigger.setAttribute("aria-labelledby", `${label.id} ${display.id}`)
+    const menu = node("div", "member-gear-skill-menu")
+    menu.setAttribute("role", "group")
+    menu.setAttribute("aria-label", caption)
+    const buttons = choices.map(([id, title]) => {
+      const option = button(undefined, "member-gear-skill-option")
+      option.dataset.skillId = id
+      option.setAttribute("aria-pressed", String(Number(id) === item[key]))
+      appendSkillText(option, title, Number(id), card.type)
+      option.addEventListener("click", () => {
+        item[key] = Number(id)
+        for (const other of buttons) other.setAttribute("aria-pressed", String(other === option))
+        update()
+        dropdown.open = false
+        trigger.focus()
+      })
+      return option
+    })
+    menu.append(...buttons)
+    dropdown.append(trigger, menu)
+    dropdown.addEventListener("toggle", () => {
+      if (!dropdown.open) return
+      for (const other of grid.querySelectorAll(".member-gear-skill-dropdown[open]")) {
+        if (other !== dropdown) other.open = false
+      }
+    })
+    dropdown.addEventListener("keydown", event => {
+      if (event.key === "Escape" && dropdown.open) {
+        event.preventDefault()
+        dropdown.open = false
+        trigger.focus()
+        return
+      }
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return
+      event.preventDefault()
+      dropdown.open = true
+      const index = buttons.indexOf(event.target)
+      const shift = event.key === "ArrowUp" ? -1 : 1
+      const destination = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1
+        : index === -1 ? buttons.findIndex(option => option.dataset.skillId === String(item[key]))
+        : Math.max(0, Math.min(index + shift, buttons.length - 1))
+      buttons[Math.max(0, destination)].focus()
+    })
+    field.append(dropdown)
+    return field
   }
 
   function render() {
@@ -174,14 +257,17 @@ function memberEquipment(root) {
 
       cell.append(node("p", "member-gear-name", card.name))
       if (slot === "pet") {
-        cell.append(node("p", "member-gear-pet", card.description))
+        const description = node("p", "member-gear-pet")
+        appendResourceText(description, card.description ?? "")
+        cell.append(description)
       } else {
-        cell.append(node("p", "member-gear-level", `Lv.${catalog.level} · 黃金力量 ${catalog.days} 天`))
         const abilities = node("dl", "member-gear-stats")
         for (const [key, amount] of Object.entries(card.stats)) {
           if (!stats[key] || !Number.isFinite(amount) || amount === 0) continue
           const row = node("div")
-          row.append(node("dt", "", stats[key][amount < 0 ? 1 : 0]), node("dd", "", `${Math.abs(amount)}%`))
+          const name = node("dt")
+          appendResourceText(name, stats[key][amount < 0 ? 1 : 0])
+          row.append(name, node("dd", "", `${Math.abs(amount)}%`))
           abilities.append(row)
         }
         cell.append(abilities, skillSelect(card, item, "s1", 0), skillSelect(card, item, "s2", 1))
@@ -226,7 +312,12 @@ function memberEquipment(root) {
       const card = cardById.get(item.id)
       const [one, two] = catalog.skills[card.type]
       const skills = [one[item.s1], two[item.s2]].filter(Boolean)
-      summary.append(node("li", "", [`${title}　${card.name}`, ...skills].join(" · ")))
+      const entry = node("li", "", `${title}　${card.name}`)
+      for (const skill of skills) {
+        entry.append(" · ")
+        appendResourceText(entry, skill)
+      }
+      summary.append(entry)
     }
     const accept = button("確定領取", "member-gear-button member-gear-primary")
     accept.addEventListener("click", claim, { once: true })
