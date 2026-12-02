@@ -25,7 +25,10 @@ function button(text, className = "member-gear-button") {
 }
 
 function image(card) {
-  const wrapper = node("span", `member-gear-art${card && card.slot !== "pet" ? " member-gear-gold" : ""}`)
+  const wrapper = node("span", "member-gear-art")
+  if (card && card.slot !== "pet") {
+    wrapper.classList.add(card.frame === "sp" ? "member-gear-sp" : "member-gear-gold")
+  }
   const art = node("img")
   art.src = new URL(`./member-art/${card?.image ?? "blank.png"}`, location.href).href
   art.alt = ""
