@@ -1,0 +1,241 @@
+const panel = document.querySelector("#member-equipment")
+const slotNames = { magic: "魔法", weapon: "武器", armor: "防具", pet: "寵物" }
+const stats = {
+  max_speed: ["增加最大速度", "減少最大速度"], attack_speed: ["增加攻擊速度", "減少攻擊速度"],
+  attack_time: ["增加攻擊時間", "減少攻擊時間"], attack_wait: ["增加蓄力時間", "減少蓄力時間"],
+  attack_damage: ["攻擊傷害增加", "攻擊傷害減少"], attack_delay: ["增加攻擊延遲", "減少攻擊延遲"],
+  defense_time: ["增加防禦時間", "減少防禦時間"], evasion_time: ["增加閃避時間", "減少閃避時間"],
+  mp_consumption: ["增加 MP 消耗", "減少 MP 消耗"], bp_consumption: ["增加 BP 消耗", "減少 BP 消耗"],
+  hp_recovery: ["增加 HP 恢復", "減少 HP 恢復"], mp_recovery: ["增加 MP 恢復", "減少 MP 恢復"],
+  bp_recovery: ["增加 BP 恢復", "減少 BP 恢復"], weapon_speed: ["增加武器速度", "減少武器速度"],
+  vibration_rate: ["震動率增加", "震動率減少"], acceleration: ["增加加速度", "減少加速度"]
+}
+
+function node(tag, className, text) {
+  const element = document.createElement(tag)
+  if (className) element.className = className
+  if (text !== undefined) element.textContent = text
+  return element
+}
+
+function button(text, className = "member-gear-button") {
+  const element = node("button", className, text)
+  element.type = "button"
+  return element
+}
+
+function image(card) {
+  const wrapper = node("span", `member-gear-art${card && card.slot !== "pet" ? " member-gear-gold" : ""}`)
+  const art = node("img")
+  art.src = new URL(`./member-art/${card?.image ?? "blank.png"}`, location.href).href
+  art.alt = ""
+  art.decoding = "async"
+  wrapper.append(art)
+  return wrapper
+}
+
+async function request(action, input, signal) {
+  const response = await fetch("./api", {
+    method: "POST", mode: "same-origin", credentials: "same-origin", cache: "no-store", signal,
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ action, ...input })
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(data.error || "暫時無法讀取會員裝備，請稍後再試。")
+  return data
+}
+
+function memberEquipment(root) {
+  const view = root.closest("[data-panel]")
+  const tools = node("div", "member-gear-tools")
+  const save = button("儲存並領取", "member-gear-button member-gear-primary")
+  const status = node("p", "member-gear-status")
+  const grid = node("div", "member-gear-grid")
+  const dialog = node("dialog", "member-gear-dialog")
+  const dialogHeading = node("h2")
+  const dialogBody = node("div", "member-gear-dialog-body")
+  const dialogClose = button("關閉")
+  let catalog
+  let cardById = new Map()
+  let selection = {}
+  let activeRequest
+  let focusAfterDialog
+
+  status.setAttribute("role", "status")
+  dialogHeading.id = "member-gear-dialog-title"
+  dialog.setAttribute("aria-labelledby", dialogHeading.id)
+  dialogClose.addEventListener("click", () => dialog.close())
+  dialog.addEventListener("close", () => focusAfterDialog?.focus())
+  const dialogBar = node("div", "member-gear-dialog-bar")
+  dialogBar.append(dialogHeading, dialogClose)
+  dialog.append(dialogBar, dialogBody)
+  tools.append(status, save)
+  root.append(grid, tools, dialog)
+
+  function openDialog(title, contents, origin) {
+    focusAfterDialog = origin
+    dialogHeading.textContent = title
+    dialogBody.replaceChildren(contents)
+    dialog.showModal()
+  }
+
+  function refreshSave() {
+    save.hidden = !catalog?.ready || Boolean(catalog.receipt)
+    save.disabled = Boolean(activeRequest) || Object.keys(selection).length !== Object.keys(slotNames).length
+  }
+
+  function picker(slot, origin) {
+    const options = node("div", "member-gear-options")
+    for (const card of catalog.cards.filter(entry => entry.slot === slot)) {
+      const choice = button(undefined, "member-gear-choice")
+      choice.append(image(card), node("span", "", card.name))
+      choice.addEventListener("click", () => {
+        selection[slot] = { id: card.id, s1: 0, s2: 0 }
+        dialog.close()
+        render()
+        grid.querySelector(`[data-gear-slot="${slot}"] .member-gear-card`).focus()
+      })
+      options.append(choice)
+    }
+    openDialog(`選擇${slotNames[slot]}`, options, origin)
+  }
+
+  function skillSelect(card, item, key, index) {
+    const options = Object.entries(catalog.skills[card.type][index])
+    const caption = `特殊技能 ${index + 1}`
+    const label = node("label", "member-gear-skill", caption)
+    const field = node("select")
+    field.append(new Option("未設定", "0"))
+    for (const [id, title] of options) field.append(new Option(title, id))
+    field.value = String(item[key])
+    field.disabled = options.length === 0 || Boolean(catalog.receipt)
+    field.addEventListener("change", () => { item[key] = Number(field.value) })
+    label.append(field)
+    return label
+  }
+
+  function render() {
+    const cards = Object.entries(slotNames).map(([slot, title]) => {
+      const item = selection[slot]
+      const card = cardById.get(item?.id)
+      const cell = node("article", "member-gear-slot")
+      cell.dataset.gearSlot = slot
+      const heading = node("h3", "", title)
+      const pick = button(undefined, "member-gear-card")
+      pick.append(image(card))
+      pick.setAttribute("aria-label", card ? `更換${title} ${card.name}` : `選擇${title}`)
+      pick.disabled = Boolean(catalog.receipt)
+      pick.addEventListener("click", () => picker(slot, pick))
+      cell.append(heading, pick)
+      if (!card) return cell
+
+      cell.append(node("p", "member-gear-name", card.name))
+      if (slot === "pet") {
+        cell.append(node("p", "member-gear-pet", card.description))
+      } else {
+        cell.append(node("p", "member-gear-level", `Lv.${catalog.level} · 黃金力量 ${catalog.days} 天`))
+        const abilities = node("dl", "member-gear-stats")
+        for (const [key, amount] of Object.entries(card.stats)) {
+          if (!stats[key] || !Number.isFinite(amount) || amount === 0) continue
+          const row = node("div")
+          row.append(node("dt", "", stats[key][amount < 0 ? 1 : 0]), node("dd", "", `${Math.abs(amount)}%`))
+          abilities.append(row)
+        }
+        cell.append(abilities, skillSelect(card, item, "s1", 0), skillSelect(card, item, "s2", 1))
+      }
+      return cell
+    })
+    grid.replaceChildren(...cards)
+    refreshSave()
+  }
+
+  function setReceipt(receipt) {
+    catalog.receipt = receipt
+    selection = receipt.selection
+    status.textContent = "裝備已放入遊戲背包。若遊戲已開啟，請重新進入頻道。"
+    render()
+  }
+
+  async function claim() {
+    dialog.close()
+    const pending = new AbortController()
+    activeRequest = pending
+    refreshSave()
+    status.textContent = "正在確認領取…"
+    try {
+      const result = await request("member-equipment-claim", { selection }, pending.signal)
+      if (!pending.signal.aborted) setReceipt(result.receipt)
+    } catch (error) {
+      if (!pending.signal.aborted) status.textContent = error.message
+    } finally {
+      if (activeRequest === pending) {
+        activeRequest = undefined
+        refreshSave()
+      }
+    }
+  }
+
+  save.addEventListener("click", () => {
+    const confirmation = node("div", "member-gear-confirm")
+    const summary = node("ul")
+    for (const [slot, title] of Object.entries(slotNames)) {
+      const item = selection[slot]
+      const card = cardById.get(item.id)
+      const [one, two] = catalog.skills[card.type]
+      const skills = [one[item.s1], two[item.s2]].filter(Boolean)
+      summary.append(node("li", "", [`${title}　${card.name}`, ...skills].join(" · ")))
+    }
+    const accept = button("確定領取", "member-gear-button member-gear-primary")
+    accept.addEventListener("click", claim, { once: true })
+    confirmation.append(node("p", "", "每個帳號只能免費領取一套。請確認卡片和技能，再將它們放入遊戲背包。"), summary, accept)
+    openDialog("確認領取裝備", confirmation, save)
+  })
+
+  async function loadCatalog() {
+    if (activeRequest || catalog || root.hidden || view.hidden) return
+    const pending = new AbortController()
+    activeRequest = pending
+    status.textContent = "正在讀取裝備圖鑑…"
+    refreshSave()
+    try {
+      const data = await request("member-equipment-catalog", {}, pending.signal)
+      if (pending.signal.aborted) return
+      catalog = data
+      cardById = new Map(data.cards.map(card => [card.id, card]))
+      if (data.receipt) setReceipt(data.receipt)
+      else {
+        status.textContent = data.ready ? "每個帳號可免費領取一套。" : "目前可預覽裝備，領取功能尚未開放。"
+        render()
+      }
+    } catch (error) {
+      if (!pending.signal.aborted) status.textContent = error.message
+    } finally {
+      if (activeRequest === pending) {
+        activeRequest = undefined
+        refreshSave()
+      }
+    }
+  }
+
+  function session(signedIn) {
+    root.hidden = !signedIn
+    if (signedIn) {
+      void loadCatalog()
+      return
+    }
+    activeRequest?.abort()
+    activeRequest = undefined
+    if (dialog.open) dialog.close()
+    catalog = undefined
+    cardById.clear()
+    selection = {}
+    grid.replaceChildren()
+    refreshSave()
+  }
+
+  document.addEventListener("spe-member-session", event => session(event.detail.signedIn))
+  window.addEventListener("hashchange", () => { queueMicrotask(loadCatalog) })
+  session(root.dataset.signedIn === "true")
+}
+
+if (panel) memberEquipment(panel)

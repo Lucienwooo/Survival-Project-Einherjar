@@ -7,8 +7,11 @@
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
   <link rel="stylesheet" href="style.css?v=download-1">
-  <script src="portal.js?v=member-2" defer></script>
+  <link rel="stylesheet" href="member-equipment.css?v=1">
+  <link rel="stylesheet" href="member-sidebar.css?v=1">
+  <script src="portal.js?v=member-4" defer></script>
   <script src="register.js?v=public-1" defer></script>
+  <script type="module" src="member-equipment.js?v=1"></script>
 </head>
 <body>
   <div class="launcher">
@@ -35,20 +38,34 @@
     </nav>
     <div class="portal-layout">
       <aside class="portal-sidebar" aria-label="玩家入口">
-        <section class="login-panel" aria-labelledby="login-title">
+        <section class="login-panel" id="login-panel" aria-labelledby="login-title">
           <h2 id="login-title" class="launcher-band">帳號登入</h2>
           <div class="login-fields">
-            <p id="login-status" class="login-status" role="status">請用遊戲登入帳號登入。</p>
-            <a class="content-link" id="local-portal-link" href="https://5090x.tailc3f34e.ts.net/register/portal/#member">開啟會員中心</a>
-            <form id="login-form" method="post" action="https://5090x.tailc3f34e.ts.net/register/portal/login">
+            <p id="login-status" class="login-status" role="status">確認登入狀態…</p>
+            <form id="login-form" method="post" action="./login" hidden>
               <label for="login-account">登入帳號</label>
               <input id="login-account" name="account" type="text" required pattern="[A-Za-z0-9]{6,16}" maxlength="16" autocomplete="username">
               <label for="login-password">密碼</label>
               <input id="login-password" name="password" type="password" required minlength="6" maxlength="16" autocomplete="current-password">
               <button id="login-submit" class="register-button" type="submit">登入</button>
             </form>
+            <section id="member-profile" aria-labelledby="login-title" hidden>
+              <dl class="member-sidebar-facts">
+                <div><dt>遊戲 ID</dt><dd id="member-account"></dd></div>
+                <div><dt>公會</dt><dd id="member-guild"></dd></div>
+                <div><dt>公會職位</dt><dd id="member-rank"></dd></div>
+                <div><dt>公會職稱</dt><dd id="member-guild-title"></dd></div>
+              </dl>
+              <h3 class="member-sidebar-spirit-title">精靈卡</h3>
+              <dl class="member-sidebar-spirit">
+                <div data-spirit="water"><dt>水</dt><dd id="member-spirit-water"></dd></div>
+                <div data-spirit="fire"><dt>火</dt><dd id="member-spirit-fire"></dd></div>
+                <div data-spirit="earth"><dt>土</dt><dd id="member-spirit-earth"></dd></div>
+                <div data-spirit="wind"><dt>風</dt><dd id="member-spirit-wind"></dd></div>
+              </dl>
+            </section>
             <button id="logout" class="register-button" type="button" hidden>登出</button>
-            <div class="login-links">
+            <div class="login-links" id="login-links" hidden>
               <a href="#forgot" data-view="forgot">忘記密碼</a>
               <a href="#register" data-view="register">建立帳號</a>
             </div>
@@ -117,20 +134,11 @@
         </section>
         <section class="portal-view" data-panel="member" aria-labelledby="member-title" hidden>
           <h1 id="member-title" tabindex="-1">會員</h1>
+          <div id="member-equipment" hidden></div>
           <div class="portal-notice" id="member-access">
             <h2>帳號概覽</h2>
             <p id="member-access-message">請使用左側欄位，以遊戲登入帳號登入。</p>
-            <a class="content-link" id="member-local-link" href="https://5090x.tailc3f34e.ts.net/register/portal/#member">開啟會員中心</a>
           </div>
-          <section class="portal-notice" id="member-profile" aria-labelledby="member-profile-title" hidden>
-            <h2 id="member-profile-title">帳號概覽</h2>
-            <dl class="system-facts member-facts">
-              <div><dt>遊戲 ID</dt><dd id="member-account"></dd></div>
-              <div><dt>所屬公會</dt><dd id="member-guild"></dd></div>
-              <div><dt>公會職位</dt><dd id="member-rank"></dd></div>
-            </dl>
-            <a href="#guild" class="content-link">前往公會</a>
-          </section>
         </section>
         <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
           <h1 id="shop-title" tabindex="-1">商城</h1>
@@ -179,13 +187,13 @@
         <section class="portal-view" data-panel="download" aria-labelledby="download-title" hidden>
           <h1 id="download-title" tabindex="-1">遊戲下載</h1>
           <div class="download-buttons">
-            <a class="download-button" href="https://github.com/survival-project-einherjar/survival-project-einherjar.github.io/releases/download/v0.0.9/SPE-0.0.9-r2-Setup-zh-TW.exe"><span>0.0.9</span> <span>主程式</span></a>
-            <a class="download-button" href="updates/SPE-Launcher-0.0.9-r2.exe" download><span>0.0.9</span> <span>更新檔</span></a>
+            <a class="download-button" href="https://github.com/survival-project-einherjar/survival-project-einherjar.github.io/releases/download/v0.0.9/SPE-0.0.9-r3-Setup-zh-TW.exe"><span>0.0.9</span> <span>主程式</span></a>
+            <a class="download-button" href="https://survival-project-einherjar.github.io/updates/SPE-Launcher-0.0.9-r3.exe" download><span>0.0.9</span> <span>更新檔</span></a>
             <a class="download-button download-tool" href="https://survival-project-einherjar.github.io/updates/SPE-Display-Mode.bat" download><span>SPE</span> <span>顯示切換工具</span></a>
           </div>
           <section class="download-notes" aria-labelledby="download-notes-title">
             <h2 id="download-notes-title">下載說明</h2>
-            <p>SPE 0.0.9 已更新。這次修正登入、跨頻和退房，並統一大廳跑馬燈與資訊列的字體。已安裝 0.0.9、0.0.8 或 0.0.7-r2 的玩家可開啟 Launcher 自動更新。</p>
+            <p>SPE 0.0.9 已更新。這次修正返回頻道時的角色預覽、森林 01 結算、房間選卡及黃金力量儲值。已安裝 0.0.9、0.0.8 或 0.0.7-r2 的玩家可開啟 Launcher 自動更新。</p>
             <p>若需手動更新，請先關閉遊戲和啟動器，再將更新檔放到安裝資料夾，改名為 Launcher.exe 並取代原檔。</p>
             <p>下載後請將批次檔放在 Launcher.exe 所在的遊戲資料夾。</p>
             <p>執行後可查看目前設定，並切換 Auto（自動選擇）或 GDI。切換後請重新開啟遊戲。</p>

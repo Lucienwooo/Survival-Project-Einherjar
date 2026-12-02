@@ -1,0 +1,48 @@
+.member-sidebar-facts, .member-sidebar-spirit { margin: 0 0 12px; }
+.member-sidebar-facts {
+  display: grid;
+  gap: 6px;
+  font-size: .875rem;
+}
+.member-sidebar-facts > div {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px;
+}
+.member-sidebar-facts dt { color: #aec8e3; }
+.member-sidebar-facts dd, .member-sidebar-spirit dd {
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.member-sidebar-spirit-title {
+  margin: 0 0 6px;
+  color: #aec8e3;
+  font-size: .875rem;
+}
+.member-sidebar-spirit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  font-size: .8125rem;
+}
+.member-sidebar-spirit > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px 6px;
+  background: #102c47;
+  border: 1px solid #2d5376;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.member-sidebar-spirit dt { flex: none; font-weight: 800; }
+.member-sidebar-spirit [data-spirit="water"] dt { color: #94dcff; }
+.member-sidebar-spirit [data-spirit="fire"] dt { color: #ffa89d; }
+.member-sidebar-spirit [data-spirit="earth"] dt { color: #ffda8c; }
+.member-sidebar-spirit [data-spirit="wind"] dt { color: #a4e3bc; }

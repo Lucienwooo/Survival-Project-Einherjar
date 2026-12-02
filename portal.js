@@ -2,16 +2,18 @@
 
 const views = new Map([...document.querySelectorAll("[data-panel]")].map(view => [view.dataset.panel, view]))
 const navigationLinks = document.querySelectorAll(".launcher-tabs [data-view], .portal-sidebar [data-view]")
+const pagesOrigin = "https://survival-project-einherjar.github.io"
+const portalUrl = new URL("https://5090x.tailc3f34e.ts.net/register/portal/")
+const pagesHome = location.origin === pagesOrigin && ["/", "/index.html"].includes(location.pathname)
 window.speLocalPortal = location.origin.startsWith("http://127.0.0.1:") && location.pathname.startsWith("/portal/")
-const publicMemberPortal = location.origin === "https://5090x.tailc3f34e.ts.net" &&
-  location.pathname.startsWith("/register/portal/")
+const publicMemberPortal = location.origin === portalUrl.origin && location.pathname.startsWith(portalUrl.pathname)
 
 const portalNews = {
   announcements: [
     {
-      slug: "portal-access", date: "2026-12-01", title: "玩家入口與公會服務",
-      body: ["官網首頁提供公告、更新與公會排名。遊戲帳號與公會管理可在開服電腦的本機玩家入口使用。",
-        "本機玩家入口使用遊戲帳號登入。加入公會、編輯個人稱號及查看每週貢獻，可從公會分頁操作。"],
+      slug: "portal-access", date: "2026-12-02", title: "會員資訊與免費裝備",
+      body: ["使用遊戲登入帳號與密碼登入官網，同一瀏覽器可保留登入狀態 7 天。左側會顯示遊戲 ID、公會、職稱及四色精靈卡數量。",
+        "每個帳號可在會員頁免費領取一套裝備與寵物。魔法、武器與防具固定 Lv.9、黃金力量 365 天。領取後若已在遊戲中，重新進入頻道即可更新背包。"],
     },
     {
       slug: "website-navigation", date: "2026-12-01", title: "官網導覽與社群入口",
@@ -19,6 +21,11 @@ const portalNews = {
     },
   ],
   updates: [
+    {
+      slug: "equipment-and-results", date: "2026-12-02", title: "SPE 0.0.9 修正更新",
+      body: ["退出頻道的結算使用高階角色動畫。已修正以持有的黃金力量卡儲值時的繁中提示與等待問題。",
+        "森林 01 結算會顯示 KO、經驗及彩金，房間快捷選卡會列出符合房間限制的裝備。"],
+    },
     {
       slug: "home-and-server-status", date: "2026-12-01", title: "首頁公告、更新與公會排名",
       body: ["公告與更新支援獨立連結，可以直接開啟單篇內文。公會排名採台灣時間，以本週累計積分排序。",
@@ -122,28 +129,51 @@ function showView(focusHeading = false) {
   if (focusHeading) heading.focus({ preventScroll: !matchMedia("(max-width: 640px)").matches })
 }
 
-window.addEventListener("hashchange", () => showView(true))
-showView()
+function forwardPagesHome() {
+  if (!pagesHome || location.hash === "#download") return false
+  const target = new URL(portalUrl)
+  const requested = location.hash.slice(1)
+  if (views.has(homeNewsView(requested))) target.hash = location.hash
+  location.replace(target.href)
+  return true
+}
 
-if (window.speLocalPortal || publicMemberPortal) {
-  connectPlayerPortal()
-  document.querySelector("#server-status-local").hidden = true
-  refreshDashboard()
-  window.setInterval(refreshDashboard, 30000)
+if (!forwardPagesHome()) {
+  window.addEventListener("hashchange", () => {
+    if (!forwardPagesHome()) showView(true)
+  })
+  showView()
+  connectSupport()
+  if (window.speLocalPortal || publicMemberPortal) {
+    connectPlayerPortal()
+    document.querySelector("#server-status-local").hidden = true
+    refreshDashboard()
+    window.setInterval(refreshDashboard, 30000)
+  } else if (pagesHome) {
+    document.querySelector("#login-panel").hidden = true
+  }
+}
+
+function formatSpiritCards(raw) {
+  if (typeof raw !== "number" && (typeof raw !== "string" || !/^\d+$/.test(raw))) return "—"
+  const count = Number(raw)
+  if (!Number.isSafeInteger(count) || count < 0) return "—"
+  const tenThousands = Math.trunc(count / 10000)
+  return tenThousands ? tenThousands + "萬" + (count % 10000 || "") : String(count)
 }
 
 function connectPlayerPortal() {
   const login = document.querySelector("#login-form")
   const loginButton = document.querySelector("#login-submit")
+  const loginTitle = document.querySelector("#login-title")
   const loginStatus = document.querySelector("#login-status")
+  const loginLinks = document.querySelector("#login-links")
   const logout = document.querySelector("#logout")
+  const equipment = document.querySelector("#member-equipment")
   const content = document.querySelector("#guild-content")
   const feedback = element("p", "", "guild-feedback")
   feedback.setAttribute("role", "status")
   content.before(feedback)
-  document.querySelector("#local-portal-link").hidden = true
-  document.querySelector("#member-local-link").hidden = true
-  document.querySelector("#member-access-message").textContent = "請使用左側欄位，以遊戲帳號登入。"
   const memberAccess = document.querySelector("#member-access")
   const memberProfile = document.querySelector("#member-profile")
   const signInResult = new URLSearchParams(location.search).get("signin")
@@ -202,6 +232,7 @@ function connectPlayerPortal() {
     busy = true
     loginButton.disabled = true
     feedback.textContent = ""
+    let rendered = false
     try {
       const options = { mode: "same-origin", redirect: "error", cache: "no-store", credentials: "same-origin" }
       if (action) Object.assign(options, {
@@ -212,6 +243,8 @@ function connectPlayerPortal() {
       let response = await fetch("./api", options)
       let state = await response.json()
       if (!action && response.ok && state.user) {
+        render(state)
+        rendered = true
         response = await fetch("./api", { ...options, method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "refresh" }) })
         state = await response.json()
@@ -226,7 +259,10 @@ function connectPlayerPortal() {
     } catch (error) {
       const message = error instanceof SyntaxError || error instanceof TypeError
         ? "本機玩家服務暫時無法連線。" : error.message
-      if (!action) loginStatus.textContent = message
+      if (!action && !rendered) {
+        login.hidden = loginLinks.hidden = false
+        loginStatus.textContent = message
+      }
       if (action === "login") loginStatus.textContent = message
       feedback.dataset.error = "true"
       feedback.textContent = message
@@ -238,18 +274,26 @@ function connectPlayerPortal() {
 
   function render(state) {
     const signedIn = Boolean(state.user)
+    loginTitle.textContent = signedIn ? "會員資訊" : "帳號登入"
+    loginStatus.hidden = signedIn
     memberAccess.hidden = signedIn
     memberProfile.hidden = !signedIn
-    if (signedIn) {
-      const membership = state.member
-      document.querySelector("#member-account").textContent = state.user
-      document.querySelector("#member-guild").textContent = state.guild?.name || "尚未加入公會"
-      document.querySelector("#member-rank").textContent = membership
-        ? Number(membership.is_officer) ? (membership.officer_title || "幹部") : roles[membership.role]
-        : "—"
+    const membership = state.member
+    const officer = Boolean(Number(membership?.is_officer))
+    const titles = [officer ? membership.officer_title : "", membership?.title].filter(Boolean)
+    document.querySelector("#member-account").textContent = state.user || ""
+    document.querySelector("#member-guild").textContent = signedIn ? state.guild?.name || "尚未加入公會" : ""
+    document.querySelector("#member-rank").textContent = signedIn ? (officer ? "幹部" : roles[membership?.role]) || "—" : ""
+    document.querySelector("#member-guild-title").textContent = signedIn ? [...new Set(titles)].join("／") || "—" : ""
+    for (const element of ["water", "fire", "earth", "wind"]) {
+      document.querySelector("#member-spirit-" + element).textContent = signedIn ? formatSpiritCards(state.spirit_cards?.[element]) : ""
     }
-    login.hidden = signedIn
-    logout.hidden = !state.user
+    if (equipment.dataset.signedIn !== String(signedIn)) {
+      equipment.dataset.signedIn = String(signedIn)
+      document.dispatchEvent(new CustomEvent("spe-member-session", { detail: { signedIn } }))
+    }
+    login.hidden = loginLinks.hidden = signedIn
+    logout.hidden = !signedIn
     loginStatus.textContent = state.user ? "已登入 " + state.user : initialNotice || "請用遊戲登入帳號登入。"
     initialNotice = ""
     content.replaceChildren()
@@ -416,6 +460,9 @@ function connectPlayerPortal() {
     update("login", data)
   })
   logout.addEventListener("click", () => update("logout"))
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) update()
+  })
   update()
 }
 
@@ -481,5 +528,3 @@ function connectSupport() {
   })
   select(minimum)
 }
-
-connectSupport()
