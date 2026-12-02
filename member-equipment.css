@@ -110,6 +110,23 @@
 }
 
 .member-gear-dialog::backdrop { background: #01101cd0; }
+.member-gear-dialog[data-picker] {
+  position: fixed;
+  inset: auto;
+  z-index: 40;
+  width: min(324px, calc(100% - 16px));
+  max-width: none;
+  max-height: min(68vh, 440px);
+  max-height: min(68dvh, 440px);
+  margin: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  box-shadow: 0 12px 34px #010b18b3;
+}
+.member-gear-dialog[data-picker] .member-gear-dialog-bar { padding: 7px 9px; }
+.member-gear-dialog[data-picker] .member-gear-dialog-body { padding: 8px; }
+.member-gear-dialog[data-picker] .member-gear-choice { padding: 5px 2px; overflow-wrap: anywhere; }
+.member-gear-dialog[data-picker] .member-gear-art { width: min(100%, 58px); }
 .member-gear-dialog-bar {
   position: sticky;
   z-index: 4;
@@ -147,5 +164,4 @@
 #member-equipment [hidden] { display: none; }
 
 @media (max-width: 1040px) { .member-gear-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 450px) { .member-gear-options { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .member-gear-gold::after { animation: none; opacity: 0; } }

@@ -65,19 +65,58 @@ function memberEquipment(root) {
   dialogHeading.id = "member-gear-dialog-title"
   dialog.setAttribute("aria-labelledby", dialogHeading.id)
   dialogClose.addEventListener("click", () => dialog.close())
-  dialog.addEventListener("close", () => focusAfterDialog?.focus())
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) focusAfterDialog?.focus()
+  })
   const dialogBar = node("div", "member-gear-dialog-bar")
   dialogBar.append(dialogHeading, dialogClose)
   dialog.append(dialogBar, dialogBody)
   tools.append(status, save)
   root.append(grid, tools, dialog)
 
-  function openDialog(title, contents, origin) {
+  function positionPicker() {
+    if (!dialog.open || !dialog.hasAttribute("data-picker") || !focusAfterDialog) return
+    const anchor = focusAfterDialog.getBoundingClientRect()
+    const bounds = dialog.getBoundingClientRect()
+    const edge = 8
+    const width = document.documentElement.clientWidth
+    const height = document.documentElement.clientHeight
+    const left = anchor.left + (anchor.width - bounds.width) / 2
+    const top = anchor.top + (anchor.height - bounds.height) / 2
+    dialog.style.left = `${Math.max(edge, Math.min(left, width - bounds.width - edge))}px`
+    dialog.style.top = `${Math.max(edge, Math.min(top, height - bounds.height - edge))}px`
+  }
+
+  function openDialog(title, contents, origin, picker = false) {
+    if (dialog.open && !picker) dialog.close()
     focusAfterDialog = origin
     dialogHeading.textContent = title
     dialogBody.replaceChildren(contents)
-    dialog.showModal()
+    dialog.toggleAttribute("data-picker", picker)
+    dialog.scrollTop = 0
+    if (picker) {
+      if (!dialog.open) dialog.show()
+      positionPicker()
+    } else {
+      dialog.showModal()
+    }
   }
+
+  window.addEventListener("resize", positionPicker)
+  window.addEventListener("scroll", event => {
+    if (event.target !== dialog) positionPicker()
+  }, { capture: true, passive: true })
+  document.addEventListener("pointerdown", event => {
+    if (!dialog.open || !dialog.hasAttribute("data-picker") || dialog.contains(event.target)
+      || event.target.closest(".member-gear-card")) return
+    focusAfterDialog = null
+    dialog.close()
+  })
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !dialog.open || !dialog.hasAttribute("data-picker")) return
+    event.preventDefault()
+    dialog.close()
+  })
 
   function refreshSave() {
     save.hidden = !catalog?.ready || Boolean(catalog.receipt)
@@ -97,7 +136,7 @@ function memberEquipment(root) {
       })
       options.append(choice)
     }
-    openDialog(`選擇${slotNames[slot]}`, options, origin)
+    openDialog(`選擇${slotNames[slot]}`, options, origin, true)
   }
 
   function skillSelect(card, item, key, index) {
@@ -124,6 +163,7 @@ function memberEquipment(root) {
       const pick = button(undefined, "member-gear-card")
       pick.append(image(card))
       pick.setAttribute("aria-label", card ? `更換${title} ${card.name}` : `選擇${title}`)
+      pick.setAttribute("aria-haspopup", "dialog")
       pick.disabled = Boolean(catalog.receipt)
       pick.addEventListener("click", () => picker(slot, pick))
       cell.append(heading, pick)
@@ -234,7 +274,15 @@ function memberEquipment(root) {
   }
 
   document.addEventListener("spe-member-session", event => session(event.detail.signedIn))
-  window.addEventListener("hashchange", () => { queueMicrotask(loadCatalog) })
+  window.addEventListener("hashchange", () => {
+    queueMicrotask(() => {
+      if (view.hidden && dialog.open) {
+        focusAfterDialog = null
+        dialog.close()
+      }
+      void loadCatalog()
+    })
+  })
   session(root.dataset.signedIn === "true")
 }
 
