@@ -187,7 +187,7 @@ function memberEquipment(root) {
     }
     const accept = button("確定領取", "member-gear-button member-gear-primary")
     accept.addEventListener("click", claim, { once: true })
-    confirmation.append(node("p", "", "每個帳號只能免費領取一套。請確認卡片和技能，再將它們放入遊戲背包。"), summary, accept)
+    confirmation.append(node("p", "", "每個帳號只能免費領取一套 SP 裝備與一張寵物卡。領取的卡片無法轉讓。請確認卡片和技能後再放入遊戲背包。"), summary, accept)
     openDialog("確認領取裝備", confirmation, save)
   })
 
@@ -204,7 +204,7 @@ function memberEquipment(root) {
       cardById = new Map(data.cards.map(card => [card.id, card]))
       if (data.receipt) setReceipt(data.receipt)
       else {
-        status.textContent = data.ready ? "每個帳號可免費領取一套。" : "目前可預覽裝備，領取功能尚未開放。"
+        status.textContent = data.ready ? "每個帳號可免費領取一套 SP 裝備與一張寵物卡。領取的卡片無法轉讓。" : "目前可預覽裝備，領取功能尚未開放。"
         render()
       }
     } catch (error) {
