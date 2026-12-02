@@ -1,5 +1,6 @@
 const panel = document.querySelector("#member-equipment")
 const slotNames = { magic: "魔法", weapon: "武器", armor: "防具", pet: "寵物" }
+const spSlots = ["magic", "weapon", "armor"]
 const stats = {
   max_speed: ["增加最大速度", "減少最大速度"], attack_speed: ["增加攻擊速度", "減少攻擊速度"],
   attack_time: ["增加攻擊時間", "減少攻擊時間"], attack_wait: ["增加蓄力時間", "減少蓄力時間"],
@@ -75,6 +76,8 @@ function memberEquipment(root) {
   const view = root.closest("[data-panel]")
   const tools = node("div", "member-gear-tools")
   const save = button("儲存並領取", "member-gear-button member-gear-primary")
+  const edit = button("更換會員 SP 裝備", "member-gear-button member-gear-primary")
+  const cancelEdit = button("取消更換")
   const status = node("p", "member-gear-status")
   const grid = node("div", "member-gear-grid")
   const dialog = node("dialog", "member-gear-dialog")
@@ -86,6 +89,8 @@ function memberEquipment(root) {
   let selection = {}
   let activeRequest
   let focusAfterDialog
+  let editing = false
+  let refreshTimer
 
   status.setAttribute("role", "status")
   dialogHeading.id = "member-gear-dialog-title"
@@ -97,7 +102,7 @@ function memberEquipment(root) {
   const dialogBar = node("div", "member-gear-dialog-bar")
   dialogBar.append(dialogHeading, dialogClose)
   dialog.append(dialogBar, dialogBody)
-  tools.append(status, save)
+  tools.append(status, edit, cancelEdit, save)
   root.append(grid, tools, dialog)
 
   function positionPicker() {
@@ -148,13 +153,23 @@ function memberEquipment(root) {
   })
 
   function refreshSave() {
-    save.hidden = !catalog?.ready || Boolean(catalog.receipt)
-    save.disabled = Boolean(activeRequest) || Object.keys(selection).length !== Object.keys(slotNames).length
+    const receipt = catalog?.receipt
+    const phase = catalog?.change?.phase
+    const changed = editing && spSlots.some(slot =>
+      ["id", "s1", "s2"].some(key => selection[slot]?.[key] !== receipt.selection[slot]?.[key]))
+    edit.hidden = !receipt || editing
+    edit.disabled = Boolean(activeRequest) || phase === "changing" || phase === "cooldown"
+    cancelEdit.hidden = !editing
+    cancelEdit.disabled = Boolean(activeRequest)
+    save.hidden = !catalog?.ready || (Boolean(receipt) && !editing)
+    save.disabled = Boolean(activeRequest) || (editing ? !changed : Object.keys(selection).length !== Object.keys(slotNames).length)
+    save.textContent = editing ? "儲存更換" : "儲存並領取"
   }
 
   function picker(slot, origin) {
     const options = node("div", "member-gear-options")
-    for (const card of catalog.cards.filter(entry => entry.slot === slot)) {
+    for (const card of catalog.cards.filter(entry =>
+      entry.slot === slot && (slot === "pet" || entry.frame === "sp"))) {
       const choice = button(undefined, "member-gear-choice")
       choice.append(image(card), node("span", "", card.name))
       choice.addEventListener("click", () => {
@@ -174,7 +189,11 @@ function memberEquipment(root) {
     const field = node("div", "member-gear-skill")
     const label = node("span", "", caption)
     const display = node("span", "member-gear-skill-value")
-    const choices = [["0", "未設定"], ...options]
+    const current = catalog.receipt?.selection[card.slot]
+    const existing = current?.id === card.id ? current[key] : 0
+    const keepExisting = existing && !Object.hasOwn(catalog.skills[card.type][index], existing)
+      ? [[String(existing), `目前技能（編號 ${existing}）`]] : []
+    const choices = [["0", "未設定"], ...keepExisting, ...options]
     const update = () => {
       const [id, title] = choices.find(([id]) => Number(id) === item[key]) ?? choices[0]
       display.replaceChildren()
@@ -182,7 +201,7 @@ function memberEquipment(root) {
     }
     update()
     field.append(label)
-    if (options.length === 0 || catalog.receipt) {
+    if (options.length === 0 || (catalog.receipt && !editing)) {
       field.append(display)
       return field
     }
@@ -205,6 +224,7 @@ function memberEquipment(root) {
         item[key] = Number(id)
         for (const other of buttons) other.setAttribute("aria-pressed", String(other === option))
         update()
+        refreshSave()
         dropdown.open = false
         trigger.focus()
       })
@@ -250,7 +270,7 @@ function memberEquipment(root) {
       pick.append(image(card))
       pick.setAttribute("aria-label", card ? `更換${title} ${card.name}` : `選擇${title}`)
       pick.setAttribute("aria-haspopup", "dialog")
-      pick.disabled = Boolean(catalog.receipt)
+      pick.disabled = Boolean(catalog.receipt) && (!editing || slot === "pet")
       pick.addEventListener("click", () => picker(slot, pick))
       cell.append(heading, pick)
       if (!card) return cell
@@ -278,22 +298,38 @@ function memberEquipment(root) {
     refreshSave()
   }
 
-  function setReceipt(receipt) {
+  function setReceipt(receipt, message) {
     catalog.receipt = receipt
-    selection = receipt.selection
-    status.textContent = "裝備已放入遊戲背包。若遊戲已開啟，請重新進入頻道。"
+    selection = structuredClone(receipt.selection)
+    editing = false
+    status.textContent = message
     render()
   }
 
-  async function claim() {
+  async function submit() {
     dialog.close()
     const pending = new AbortController()
     activeRequest = pending
     refreshSave()
-    status.textContent = "正在確認領取…"
+    const change = editing
+    status.textContent = change ? "正在確認下線並更換裝備…" : "正在確認領取…"
     try {
-      const result = await request("member-equipment-claim", { selection }, pending.signal)
-      if (!pending.signal.aborted) setReceipt(result.receipt)
+      const input = change ? {
+        selection: Object.fromEntries(spSlots.map(slot => [slot, selection[slot]])),
+        revision: catalog.change.revision
+      } : { selection }
+      const result = await request(change ? "member-equipment-change" : "member-equipment-claim", input, pending.signal)
+      if (pending.signal.aborted) return
+      if (change) {
+        const seconds = result.wait_seconds
+        const message = seconds > 0 ? `裝備已更新。請離線等待約 ${seconds} 秒後再進入遊戲。` : "裝備已更新，可以進入遊戲。"
+        catalog.change = { ...catalog.change, phase: seconds > 0 ? "cooldown" : "ready", seconds }
+        setReceipt(result.receipt, message)
+        openDialog("更換完成", node("p", "", message), edit)
+        refreshAfter(seconds)
+      } else {
+        setReceipt(result.receipt, "裝備已放入遊戲背包。若遊戲已開啟，請重新進入頻道。")
+      }
     } catch (error) {
       if (!pending.signal.aborted) status.textContent = error.message
     } finally {
@@ -308,6 +344,7 @@ function memberEquipment(root) {
     const confirmation = node("div", "member-gear-confirm")
     const summary = node("ul")
     for (const [slot, title] of Object.entries(slotNames)) {
+      if (editing && !spSlots.includes(slot)) continue
       const item = selection[slot]
       const card = cardById.get(item.id)
       const [one, two] = catalog.skills[card.type]
@@ -319,14 +356,34 @@ function memberEquipment(root) {
       }
       summary.append(entry)
     }
-    const accept = button("確定領取", "member-gear-button member-gear-primary")
-    accept.addEventListener("click", claim, { once: true })
-    confirmation.append(node("p", "", "每個帳號只能免費領取一套 SP 裝備與一張寵物卡。領取的卡片無法轉讓。請確認卡片和技能後再放入遊戲背包。"), summary, accept)
-    openDialog("確認領取裝備", confirmation, save)
+    const accept = button(editing ? "確定儲存" : "確定領取", "member-gear-button member-gear-primary")
+    accept.addEventListener("click", submit, { once: true })
+    const message = editing
+      ? `更換裝備需要離線。如果儲存時角色仍在線，系統會強制角色下線。更改後請離線等待約 ${catalog.change.rejoin_seconds} 秒後再進入遊戲。`
+      : "每個帳號只能免費領取一套 SP 裝備與一張寵物卡。領取的卡片無法轉讓。請確認卡片和技能後再放入遊戲背包。"
+    confirmation.append(node("p", "", message), summary, accept)
+    openDialog(editing ? "確認更換會員 SP 裝備" : "確認領取裝備", confirmation, save)
   })
 
-  async function loadCatalog() {
-    if (activeRequest || catalog || root.hidden || view.hidden) return
+  function refreshAfter(seconds) {
+    clearTimeout(refreshTimer)
+    if (seconds > 0) refreshTimer = setTimeout(() => void loadCatalog(true), seconds * 1000 + 100)
+  }
+
+  edit.addEventListener("click", async () => {
+    if (!await loadCatalog(true) || root.hidden || !catalog?.receipt || catalog.change?.phase !== "ready") return
+    editing = true
+    status.textContent = "可更換魔法、武器與防具卡的種類及技能。"
+    render()
+    grid.querySelector(".member-gear-card:not(:disabled)")?.focus()
+  })
+  cancelEdit.addEventListener("click", () => {
+    setReceipt(catalog.receipt, "已領取會員裝備。")
+    edit.focus()
+  })
+
+  async function loadCatalog(refresh = false) {
+    if (activeRequest || editing || (catalog && !refresh) || root.hidden || view.hidden) return
     const pending = new AbortController()
     activeRequest = pending
     status.textContent = "正在讀取裝備圖鑑…"
@@ -336,11 +393,19 @@ function memberEquipment(root) {
       if (pending.signal.aborted) return
       catalog = data
       cardById = new Map(data.cards.map(card => [card.id, card]))
-      if (data.receipt) setReceipt(data.receipt)
-      else {
+      if (data.receipt) {
+        const phase = data.change?.phase
+        const seconds = data.change?.seconds ?? 0
+        const message = phase === "changing" ? "正在確認下線並更換裝備…"
+          : phase === "cooldown" ? `還需離線等待約 ${seconds} 秒。`
+          : phase === "ready" ? "已領取會員裝備。" : "目前無法更換會員 SP 裝備。"
+        setReceipt(data.receipt, message)
+        refreshAfter(seconds)
+      } else {
         status.textContent = data.ready ? "每個帳號可免費領取一套 SP 裝備與一張寵物卡。領取的卡片無法轉讓。" : "目前可預覽裝備，領取功能尚未開放。"
         render()
       }
+      return true
     } catch (error) {
       if (!pending.signal.aborted) status.textContent = error.message
     } finally {
@@ -359,6 +424,8 @@ function memberEquipment(root) {
     }
     activeRequest?.abort()
     activeRequest = undefined
+    clearTimeout(refreshTimer)
+    editing = false
     if (dialog.open) dialog.close()
     catalog = undefined
     cardById.clear()
@@ -374,7 +441,7 @@ function memberEquipment(root) {
         focusAfterDialog = null
         dialog.close()
       }
-      void loadCatalog()
+      void loadCatalog(catalog?.change?.phase === "changing" || catalog?.change?.phase === "cooldown")
     })
   })
   session(root.dataset.signedIn === "true")
