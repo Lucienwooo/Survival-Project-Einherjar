@@ -378,6 +378,8 @@ input {
   .guild-stats .guild-card { padding: 7px; }
 }
 
+.support-page-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1.25rem; }
+.support-page-header p { min-width: 0; margin: 0; color: #bcd6ed; font-size: .9rem; line-height: 1.6; }
 .support-amount-btn[aria-pressed="true"] { outline: 2px solid #ffe078; outline-offset: 2px; }
 .support-custom-field { display: grid; gap: 5px; width: min(100%, 230px); margin-block: 10px; }
 .support-paypal-btn { display: inline-block; }
