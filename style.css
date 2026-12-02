@@ -196,6 +196,44 @@ h1 { margin: 0; color: #ffdc55; font-size: clamp(2rem, 5vw, 3rem); letter-spacin
 }
 .portal-notice h2 { margin: 0; font-size: 1.15rem; }
 .portal-notice p { margin: 8px 0; }
+.download-buttons {
+  --download-button-height: clamp(7rem, 14vw, 9rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: var(--download-button-height) calc(var(--download-button-height) / 2);
+  gap: clamp(8px, 2vw, 14px);
+  margin-top: 16px;
+}
+.download-button {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 2px .35em;
+  padding: 6px 5px;
+  border: 1px solid #61afe2;
+  border-radius: 6px;
+  background: linear-gradient(#2477b6, #104d83 55%, #0b345b);
+  box-shadow: inset 0 1px #79c0eb;
+  color: #eff8ff;
+  font-size: clamp(1.1rem, 2.8vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.download-button > span { white-space: nowrap; }
+.download-button:hover { background: linear-gradient(#3189c9, #165b94 55%, #10436e); }
+.download-button:focus-visible { outline: 2px solid #ffdc55; outline-offset: 2px; }
+.download-tool { font-size: clamp(.95rem, 2vw, 1.15rem); }
+.download-notes {
+  margin-top: 20px;
+  padding: clamp(12px, 3vw, 20px);
+  border: 2px solid #ffdc55;
+  border-radius: 4px;
+}
+.download-notes h2 { margin: 0; color: #ffdc55; font-size: 1.15rem; }
+.download-notes p { margin: 10px 0 0; color: #bcd6ed; line-height: 1.75; }
 .system-facts div { padding: 10px 0; }
 .system-facts div + div { border-top: 1px solid #204979; }
 .system-facts dt { color: #a8dcff; font-weight: 700; }

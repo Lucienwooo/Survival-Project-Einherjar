@@ -6,7 +6,7 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=member-1">
+  <link rel="stylesheet" href="style.css?v=download-1">
   <script src="portal.js?v=member-1" defer></script>
   <script src="register.js?v=public-1" defer></script>
 </head>
@@ -178,14 +178,19 @@
         </section>
         <section class="portal-view" data-panel="download" aria-labelledby="download-title" hidden>
           <h1 id="download-title" tabindex="-1">遊戲下載</h1>
-          <p>SPE 0.0.9 已更新。這次修正登入、跨頻和退房，並統一大廳跑馬燈與資訊列的字體。已安裝 0.0.9、0.0.8 或 0.0.7-r2 的玩家可開啟 Launcher 自動更新。</p>
-          <a class="content-link" href="https://github.com/survival-project-einherjar/survival-project-einherjar.github.io/releases/download/v0.0.9/SPE-0.0.9-r2-Setup-zh-TW.exe">SPE 0.0.9 主程式</a>
-          <a class="content-link" href="updates/SPE-Launcher-0.0.9-r2.exe" download>SPE 0.0.9 Launcher 更新檔</a>
-          <p>若需手動更新，請先關閉遊戲和啟動器，再將更新檔放到安裝資料夾，改名為 Launcher.exe 並取代原檔。</p>
-          <a class="content-link" href="https://survival-project-einherjar.github.io/updates/SPE-Display-Mode.bat" download>SPE 顯示模式切換工具</a>
-          <p>下載後請將批次檔放在 Launcher.exe 所在的遊戲資料夾。</p>
-          <p>執行後可查看目前設定，並切換 Auto（自動選擇）或 GDI。切換後請重新開啟遊戲。</p>
-          <p>目前仍在測試中，請見諒。</p>
+          <div class="download-buttons">
+            <a class="download-button" href="https://github.com/survival-project-einherjar/survival-project-einherjar.github.io/releases/download/v0.0.9/SPE-0.0.9-r2-Setup-zh-TW.exe"><span>0.0.9</span> <span>主程式</span></a>
+            <a class="download-button" href="updates/SPE-Launcher-0.0.9-r2.exe" download><span>0.0.9</span> <span>更新檔</span></a>
+            <a class="download-button download-tool" href="https://survival-project-einherjar.github.io/updates/SPE-Display-Mode.bat" download><span>SPE</span> <span>顯示切換工具</span></a>
+          </div>
+          <section class="download-notes" aria-labelledby="download-notes-title">
+            <h2 id="download-notes-title">下載說明</h2>
+            <p>SPE 0.0.9 已更新。這次修正登入、跨頻和退房，並統一大廳跑馬燈與資訊列的字體。已安裝 0.0.9、0.0.8 或 0.0.7-r2 的玩家可開啟 Launcher 自動更新。</p>
+            <p>若需手動更新，請先關閉遊戲和啟動器，再將更新檔放到安裝資料夾，改名為 Launcher.exe 並取代原檔。</p>
+            <p>下載後請將批次檔放在 Launcher.exe 所在的遊戲資料夾。</p>
+            <p>執行後可查看目前設定，並切換 Auto（自動選擇）或 GDI。切換後請重新開啟遊戲。</p>
+            <p>目前仍在測試中，請見諒。</p>
+          </section>
         </section>
         <section class="portal-view" data-panel="forgot" aria-labelledby="forgot-title" hidden>
           <h1 id="forgot-title" tabindex="-1">忘記密碼</h1>
