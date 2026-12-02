@@ -6,10 +6,10 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=download-1">
+  <link rel="stylesheet" href="style.css?v=guild-ecology-1">
   <link rel="stylesheet" href="member-equipment.css?v=2">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
-  <script src="portal.js?v=release-0.1.0" defer></script>
+  <script src="portal.js?v=guild-ecology-1" defer></script>
   <script src="register.js?v=public-1" defer></script>
   <script type="module" src="member-equipment.js?v=3"></script>
 </head>
@@ -33,6 +33,7 @@
       </a>
       <a href="#guild" data-view="guild">公會</a>
       <a href="#member" data-view="member">會員</a>
+      <a href="#ecology" data-view="ecology">生態</a>
       <a href="#shop" data-view="shop">商城</a>
       <a href="#support" data-view="support">贊助</a>
     </nav>
@@ -129,7 +130,7 @@
         <section class="portal-view" data-panel="guild" aria-labelledby="guild-title" hidden>
           <h1 id="guild-title" tabindex="-1">公會</h1>
           <div id="guild-content" aria-live="polite">
-            <p>請在開服電腦開啟本機玩家入口，登入後即可建立或管理公會。</p>
+            <p>登入後即可查看所有公會、建立公會或申請加入。</p>
           </div>
         </section>
         <section class="portal-view" data-panel="member" aria-labelledby="member-title" hidden>
@@ -139,6 +140,41 @@
             <h2>帳號概覽</h2>
             <p id="member-access-message">請使用左側欄位，以遊戲登入帳號登入。</p>
           </div>
+        </section>
+        <section class="portal-view" data-panel="ecology" aria-labelledby="ecology-title" hidden>
+          <h1 id="ecology-title" tabindex="-1">生態</h1>
+          <article class="portal-notice" aria-labelledby="quest-resource-title">
+            <h2 id="quest-resource-title">一般任務資源上限</h2>
+            <p>拉格納與比約恩採相同規則。擊殺掉落的水、火、土、風精靈卡由同房玩家共用每場上限。每次有效擊殺有機會發放 1 張給擊殺者，實際張數取決於有效擊殺數與掉落結果。</p>
+            <div class="ecology-table" role="region" aria-label="一般任務資源上限" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">關卡</th><th scope="col">每場精靈卡硬上限</th><th scope="col">地圖固定配置的理論最多</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">地牢 01</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">地牢 02</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">地牢 03</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">地牢 04</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">地牢 05（古代龍）</th><td>100 張</td><td>待確認</td></tr>
+                </tbody>
+                <tbody>
+                  <tr><th scope="row">森林 01</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">森林 02</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">森林 03</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">森林 04</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">森林 05</th><td>100 張</td><td>33 張</td></tr>
+                </tbody>
+                <tbody>
+                  <tr><th scope="row">火焰 01</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">火焰 02</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">火焰 03</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">火焰 04</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">火焰 05</th><td>100 張</td><td>33 張</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>固定配置的理論數假設地圖列出的可計算對象都被首次擊殺，而且每次都掉落精靈卡。額外腳本事件另計。</p>
+            <p>經驗與彩金目前未查到依一般關卡設定的固定每場上限。特殊任務、活動及競技模式的資源上限仍待確認。</p>
+          </article>
         </section>
         <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
           <h1 id="shop-title" tabindex="-1">商城</h1>

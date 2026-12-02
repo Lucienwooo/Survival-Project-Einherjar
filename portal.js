@@ -230,6 +230,102 @@ function connectPlayerPortal() {
     })
   }
 
+  function guildCreation() {
+    const section = card("建立公會")
+    const form = element("form")
+    const name = element("input")
+    Object.assign(name, { type: "text", maxLength: 32, required: true, autocomplete: "off" })
+    const notice = element("p", "", "guild-name-status")
+    notice.id = "guild-name-status"
+    notice.setAttribute("role", "status")
+    name.setAttribute("aria-describedby", notice.id)
+    let pending
+    const check = button("確認名稱", async () => {
+      if (!name.reportValidity()) return
+      const value = name.value.trim()
+      if (!value) {
+        name.setCustomValidity("請輸入公會名稱。")
+        name.reportValidity()
+        return
+      }
+      pending?.abort()
+      const request = new AbortController()
+      pending = request
+      notice.textContent = "正在確認公會名稱…"
+      notice.removeAttribute("data-error")
+      try {
+        const response = await fetch("./api", {
+          method: "POST", mode: "same-origin", redirect: "error", cache: "no-store",
+          credentials: "same-origin", signal: request.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "check-guild-name", name: value }),
+        })
+        const result = await response.json()
+        if (pending !== request || !form.isConnected) return
+        if (!response.ok) throw new Error(result.error || "暫時無法確認公會名稱。")
+        notice.textContent = result.available ? "這個公會名稱可使用。" : "這個公會名稱已有人使用。"
+        notice.dataset.error = String(!result.available)
+        if (!result.available) name.setCustomValidity(notice.textContent)
+      } catch (error) {
+        if (request.signal.aborted || !form.isConnected) return
+        notice.dataset.error = "true"
+        notice.textContent = error instanceof TypeError || error instanceof SyntaxError
+          ? "暫時無法確認公會名稱，請稍後再試。" : error.message
+      } finally {
+        if (pending === request) pending = undefined
+      }
+    })
+    name.addEventListener("input", () => {
+      pending?.abort()
+      pending = undefined
+      name.setCustomValidity("")
+      notice.textContent = ""
+      notice.removeAttribute("data-error")
+    })
+    const line = element("div", undefined, "guild-name-line")
+    line.append(field("公會名稱", name), check)
+    form.append(line, notice)
+    submit(form, "建立公會", () => {
+      const value = name.value.trim()
+      if (value) update("create", { name: value })
+      else {
+        name.setCustomValidity("請輸入公會名稱。")
+        name.reportValidity()
+      }
+    })
+    section.append(form)
+    return section
+  }
+
+  function guildDirectory(state) {
+    const section = card("所有公會")
+    section.classList.add("guild-directory")
+    const list = element("ul", undefined, "guild-list")
+    for (const guild of state.guilds ?? []) {
+      const full = guild.full ?? Number(guild.members) >= Number(guild.capacity)
+      const approval = Boolean(Number(guild.approval_required))
+      const applied = approval && Boolean(Number(guild.applied))
+      const row = element("li", undefined, "guild-directory-row")
+      const details = element("div")
+      const name = element("h3", guild.name)
+      const count = element("p", `${format.format(guild.members)}／${format.format(guild.capacity)} 人 · ${approval ? "審核加入" : "自動加入"}`)
+      if (full) count.append(element("span", "額滿", "guild-capacity-full"))
+      details.append(name, count)
+      row.append(details)
+      if (state.guild) {
+        if (Number(state.guild.id) === Number(guild.id)) row.append(element("span", "我的公會", "guild-own"))
+      } else {
+        const label = full ? "已額滿" : applied ? "已提交申請" : approval ? "申請加入" : "直接加入"
+        const join = button(label, () => update("join", { guild: Number(guild.id) }))
+        join.disabled = full || applied
+        row.append(join)
+      }
+      list.append(row)
+    }
+    section.append(list.childElementCount ? list : element("p", "目前尚未建立公會。"))
+    return section
+  }
+
   const roles = { leader: "會長", deputy: "副會長", member: "會員" }
   const format = new Intl.NumberFormat("zh-TW")
 
@@ -260,7 +356,11 @@ function connectPlayerPortal() {
       render(state)
       if (action && !["login", "logout"].includes(action)) {
         feedback.dataset.error = "false"
-        feedback.textContent = "已更新公會資料。"
+        const success = {
+          create: "公會已建立。", join: state.guild ? "已加入公會。" : "已提交加入申請，等待會長審核。",
+          rules: "公會規則已儲存。", approve: "已核准加入申請。", reject: "已拒絕加入申請。",
+        }
+        feedback.textContent = success[action] || "已更新公會資料。"
       }
     } catch (error) {
       const message = error instanceof SyntaxError || error instanceof TypeError
@@ -304,31 +404,11 @@ function connectPlayerPortal() {
     initialNotice = ""
     content.replaceChildren()
     if (!state.user) {
-      content.append(element("p", "登入後即可建立公會、提交加入申請或查看公會資料。"))
+      content.append(element("p", "登入後即可查看所有公會、建立公會或申請加入。"))
       return
     }
     if (!state.guild) {
-      const panel = card("建立公會")
-      const form = element("form")
-      const name = element("input")
-      Object.assign(name, { type: "text", maxLength: 32, required: true })
-      form.append(field("公會名稱", name))
-      submit(form, "建立公會", () => update("create", { name: name.value }))
-      panel.append(form)
-      const directory = card("加入公會")
-      const list = element("ul", undefined, "guild-list")
-      for (const guild of state.guilds) {
-        const row = element("li", guild.name + "　" + guild.members + "／" + guild.capacity)
-        const actions = element("div", undefined, "guild-actions")
-        const btn = button(Number(guild.applied) ? "已提交申請" : Number(guild.approval_required) ? "申請加入" : "加入",
-          () => update("join", { guild: Number(guild.id) }))
-        btn.disabled = Boolean(Number(guild.applied))
-        actions.append(btn)
-        row.append(actions)
-        list.append(row)
-      }
-      directory.append(list.childElementCount ? list : element("p", "目前沒有可加入的公會。"))
-      content.append(panel, directory)
+      content.append(guildCreation(), guildDirectory(state))
       return
     }
 
@@ -365,29 +445,30 @@ function connectPlayerPortal() {
     const rules = card(isLeader ? "加入與自動剔除設定" : "公會規則")
     const offline = number(0, 365, guild.offline_days)
     const noPoints = number(0, 365, guild.no_points_days)
-    const check = element("input")
-    check.type = "checkbox"
-    check.checked = Boolean(Number(guild.approval_required))
+    const admission = element("select")
+    admission.append(new Option("自動加入", "0"), new Option("由會長審核", "1"))
+    admission.value = Number(guild.approval_required) ? "1" : "0"
     const capacity = number(members.length, 1000, guild.capacity)
     const deputyOfficers = element("input")
     deputyOfficers.type = "checkbox"
     deputyOfficers.checked = Boolean(Number(guild.deputy_manage_officers))
     if (isLeader) {
       const form = element("form")
-      form.append(field("公會人數上限", capacity), field("加入須經會長審核", check),
+      form.append(field("公會人數上限", capacity), field("加入方式", admission),
         field("未上線天數", offline), field("未獲得公會點數天數", noPoints),
         field("允許副會長設定幹部及幹部稱號", deputyOfficers))
       form.append(element("p", offlineTracking
         ? "輸入 0 停用。重新讀取公會時檢查已記錄的遊戲登入。公會點數尚未接通。"
         : "輸入 0 停用。遊戲登入與公會點數尚無紀錄，規則已儲存等待資料。"))
       submit(form, "儲存規則", () => update("rules", {
-        capacity: capacity.valueAsNumber, approval: Number(check.checked),
+        capacity: capacity.valueAsNumber, approval: Number(admission.value),
         offline: offline.valueAsNumber, noPoints: noPoints.valueAsNumber, deputyOfficers: Number(deputyOfficers.checked),
       }))
       rules.append(form)
     } else {
       const days = value => Number(value) ? value + " 天" : "停用"
       rules.append(element("p", "公會人數上限 " + guild.capacity + " 人"),
+        element("p", Number(guild.approval_required) ? "加入須經會長審核" : "允許自動加入"),
         element("p", "未上線 " + days(guild.offline_days) + "／未獲公會點數 " + days(guild.no_points_days)),
         element("p", offlineTracking ? "未上線以已記錄的遊戲登入計算。" : "自動剔除規則尚待遊戲活動資料接通。"))
     }
@@ -456,7 +537,7 @@ function connectPlayerPortal() {
     }
     for (const [week, list] of weeks) weekly.append(element("h3", week + " 起"), list)
     if (!history.length) weekly.append(element("p", "目前沒有遊戲公會點數紀錄。"))
-    content.append(roster, weekly)
+    content.append(roster, weekly, guildDirectory(state))
   }
 
   login.addEventListener("submit", event => {

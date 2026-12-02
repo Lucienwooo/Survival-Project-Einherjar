@@ -350,6 +350,27 @@ input {
 .guild-announcement { white-space: pre-wrap; }
 .guild-feedback { margin: 8px 0; color: #bce3ff; }
 .guild-feedback[data-error="true"] { color: #ffc0b7; }
+.guild-name-line, .guild-directory-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.guild-name-line { align-items: end; }
+.guild-name-line input { display: block; margin-top: 5px; }
+.guild-name-status:empty { display: none; }
+.guild-card .guild-name-status { margin: 0; }
+.guild-card .guild-name-status[data-error="true"] { color: #ffc0b7; }
+.guild-directory { margin-top: 12px; }
+.guild-directory-row { align-items: center; }
+.guild-directory-row h3, .guild-directory-row p { margin: 0; }
+.guild-directory-row p { margin-top: 4px; }
+.guild-directory-row .register-button { width: auto; min-height: 34px; padding: 5px 10px; }
+.guild-directory-row .register-button:disabled { opacity: .66; cursor: default; }
+.guild-capacity-full, .guild-own { color: #ffe078; font-weight: 700; }
+.guild-capacity-full { margin-inline-start: 8px; }
+.ecology-table { margin-top: 12px; overflow-x: auto; }
+.ecology-table table { width: 100%; border-collapse: collapse; }
+.ecology-table caption { padding: 0 0 8px; color: #bcd6ed; text-align: left; }
+.ecology-table :is(th, td) { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.ecology-table thead { background: #13385a; color: #e6f4ff; }
+.ecology-table tbody th { color: #e3f3ff; }
+.ecology-table tbody tr:nth-child(even) { background: #0b2741; }
 .sponsor-qr { display: block; width: min(100%, 210px); height: auto; background: #fff; margin: 10px 0; border-radius: 6px; }
 @media (max-width: 540px) {
   .guild-grid { grid-template-columns: 1fr; }
