@@ -7,7 +7,7 @@
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
   <link rel="stylesheet" href="style.css?v=download-1">
-  <script src="portal.js?v=member-1" defer></script>
+  <script src="portal.js?v=member-2" defer></script>
   <script src="register.js?v=public-1" defer></script>
 </head>
 <body>
@@ -38,14 +38,14 @@
         <section class="login-panel" aria-labelledby="login-title">
           <h2 id="login-title" class="launcher-band">帳號登入</h2>
           <div class="login-fields">
-            <p id="login-status" class="login-status" role="status">帳號與公會資料由開服主機管理。</p>
-            <a class="content-link" id="local-portal-link" href="http://127.0.0.1:7777/portal/#guild">在開服電腦開啟玩家入口</a>
-            <form id="login-form" method="post" hidden>
-              <label for="login-account">遊戲帳號</label>
+            <p id="login-status" class="login-status" role="status">請用遊戲登入帳號登入。</p>
+            <a class="content-link" id="local-portal-link" href="https://5090x.tailc3f34e.ts.net/register/portal/#member">開啟會員中心</a>
+            <form id="login-form" method="post" action="https://5090x.tailc3f34e.ts.net/register/portal/login">
+              <label for="login-account">登入帳號</label>
               <input id="login-account" name="account" type="text" required pattern="[A-Za-z0-9]{6,16}" maxlength="16" autocomplete="username">
               <label for="login-password">密碼</label>
               <input id="login-password" name="password" type="password" required minlength="6" maxlength="16" autocomplete="current-password">
-              <button id="login-submit" class="register-button" type="submit" disabled>登入</button>
+              <button id="login-submit" class="register-button" type="submit">登入</button>
             </form>
             <button id="logout" class="register-button" type="button" hidden>登出</button>
             <div class="login-links">
@@ -119,13 +119,13 @@
           <h1 id="member-title" tabindex="-1">會員</h1>
           <div class="portal-notice" id="member-access">
             <h2>帳號概覽</h2>
-            <p id="member-access-message">請在開服電腦開啟本機玩家入口，以遊戲帳號登入。</p>
-            <a class="content-link" id="member-local-link" href="http://127.0.0.1:7777/portal/#member">開啟本機會員頁</a>
+            <p id="member-access-message">請使用左側欄位，以遊戲登入帳號登入。</p>
+            <a class="content-link" id="member-local-link" href="https://5090x.tailc3f34e.ts.net/register/portal/#member">開啟會員中心</a>
           </div>
           <section class="portal-notice" id="member-profile" aria-labelledby="member-profile-title" hidden>
             <h2 id="member-profile-title">帳號概覽</h2>
             <dl class="system-facts member-facts">
-              <div><dt>遊戲帳號</dt><dd id="member-account"></dd></div>
+              <div><dt>遊戲 ID</dt><dd id="member-account"></dd></div>
               <div><dt>所屬公會</dt><dd id="member-guild"></dd></div>
               <div><dt>公會職位</dt><dd id="member-rank"></dd></div>
             </dl>

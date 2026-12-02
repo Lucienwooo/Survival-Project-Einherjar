@@ -3,6 +3,8 @@
 const views = new Map([...document.querySelectorAll("[data-panel]")].map(view => [view.dataset.panel, view]))
 const navigationLinks = document.querySelectorAll(".launcher-tabs [data-view], .portal-sidebar [data-view]")
 window.speLocalPortal = location.origin.startsWith("http://127.0.0.1:") && location.pathname.startsWith("/portal/")
+const publicMemberPortal = location.origin === "https://5090x.tailc3f34e.ts.net" &&
+  location.pathname.startsWith("/register/portal/")
 
 const portalNews = {
   announcements: [
@@ -123,7 +125,7 @@ function showView(focusHeading = false) {
 window.addEventListener("hashchange", () => showView(true))
 showView()
 
-if (window.speLocalPortal) {
+if (window.speLocalPortal || publicMemberPortal) {
   connectPlayerPortal()
   document.querySelector("#server-status-local").hidden = true
   refreshDashboard()
@@ -144,6 +146,9 @@ function connectPlayerPortal() {
   document.querySelector("#member-access-message").textContent = "請使用左側欄位，以遊戲帳號登入。"
   const memberAccess = document.querySelector("#member-access")
   const memberProfile = document.querySelector("#member-profile")
+  const signInResult = new URLSearchParams(location.search).get("signin")
+  let initialNotice = signInResult === "retry" ? "帳號或密碼有誤，請再試一次。" :
+    signInResult === "later" ? "登入服務暫時無法使用，請稍後再試。" : ""
   let busy = false
 
   function element(tag, text, style) {
@@ -245,7 +250,8 @@ function connectPlayerPortal() {
     }
     login.hidden = signedIn
     logout.hidden = !state.user
-    loginStatus.textContent = state.user ? "已登入 " + state.user : "請用遊戲帳號登入。"
+    loginStatus.textContent = state.user ? "已登入 " + state.user : initialNotice || "請用遊戲登入帳號登入。"
+    initialNotice = ""
     content.replaceChildren()
     if (!state.user) {
       content.append(element("p", "登入後即可建立公會、提交加入申請或查看公會資料。"))
