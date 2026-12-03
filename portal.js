@@ -335,31 +335,16 @@ function showView(focusHeading = false) {
   if (focusHeading) heading.focus({ preventScroll: !matchMedia("(max-width: 640px)").matches })
 }
 
-function forwardPagesHome() {
-  if (!pagesHome || location.hash === "#download") return false
-  const target = new URL(portalUrl)
-  const requested = location.hash.slice(1)
-  if (views.has(homeNewsView(requested))) target.hash = location.hash
-  location.replace(target.href)
-  return true
-}
-
-if (!forwardPagesHome()) {
-  window.addEventListener("hashchange", () => {
-    if (!forwardPagesHome()) showView(true)
-  })
-  showView()
-  showServerArt()
-  connectSupport()
-  if (window.speLocalPortal || publicMemberPortal) {
-    connectPlayerPortal()
-    refreshDashboard()
-    window.setInterval(refreshDashboard, 30000)
-  } else if (pagesHome) {
-    document.querySelector("#login-panel").hidden = true
-    document.querySelector("#server-status-portal").hidden = false
-    setChannelStatus()
-  }
+window.addEventListener("hashchange", () => showView(true))
+showView()
+showServerArt()
+connectSupport()
+if (window.speLocalPortal || publicMemberPortal) {
+  connectPlayerPortal()
+  refreshDashboard()
+  window.setInterval(refreshDashboard, 30000)
+} else if (pagesHome) {
+  setChannelStatus()
 }
 
 function formatSpiritCards(raw) {
