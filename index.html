@@ -6,10 +6,10 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=server-status-1">
+  <link rel="stylesheet" href="style.css?v=release-013-r14">
   <link rel="stylesheet" href="member-equipment.css?v=4">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
-  <script src="portal.js?v=release-013-r13" defer></script>
+  <script src="portal.js?v=release-013-r14" defer></script>
   <script src="register.js?v=public-1" defer></script>
   <script type="module" src="member-equipment.js?v=6"></script>
 </head>
@@ -189,7 +189,24 @@
         </section>
         <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
           <h1 id="shop-title" tabindex="-1">商城</h1>
-          <p>網站商城尚未開放。</p>
+          <article class="portal-notice shop-cash" aria-labelledby="shop-cash-title">
+            <h2 id="shop-cash-title">Cash 儲值</h2>
+            <fieldset class="cash-fieldset" id="shop-cash-estimate" data-cash-rate="3">
+              <legend>金額試算</legend>
+              <div class="cash-plan-grid shop-cash-plans">
+                <button class="cash-plan" type="button" data-usd="1" data-ntd="33" data-credit="100" aria-pressed="true"><span>USD$1</span><strong>100 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="3" data-ntd="100" data-credit="350" aria-pressed="false"><span>USD$3</span><strong>350 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="6" data-ntd="200" data-credit="750" aria-pressed="false"><span>USD$6</span><strong>750 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="15" data-ntd="500" data-credit="2000" aria-pressed="false"><span>USD$15</span><strong>2,000 Cash</strong></button>
+              </div>
+              <label for="shop-cash-amount">自訂金額（新台幣）</label>
+              <input id="shop-cash-amount" type="text" inputmode="numeric" autocomplete="off" maxlength="9"
+                data-min="33" data-max="715827882" aria-describedby="shop-cash-rate shop-cash-total">
+              <p id="shop-cash-rate" class="cash-hint">最低 NT$33。其他整數金額每 NT$1 可兌換 3 Cash。</p>
+              <p id="shop-cash-total" role="status">USD$1 可獲得 100 Cash。</p>
+            </fieldset>
+            <p class="cash-hint">目前開放金額試算，付款尚未開放。</p>
+          </article>
         </section>
         <section class="portal-view" data-panel="support" aria-labelledby="support-title" hidden>
           <header class="support-page-header">
@@ -216,20 +233,20 @@
               <button id="support-custom-button" class="register-button support-amount-btn" type="button" aria-controls="support-custom-field" aria-pressed="false">自訂金額</button>
             </div>
             <label id="support-custom-field" class="support-custom-field" for="support-custom-amount" hidden>
-              <span>自訂金額（新台幣）</span>
-              <input id="support-custom-amount" class="support-custom-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="輸入金額" autocomplete="off" aria-describedby="support-status">
+              <span>自訂金額（美元）</span>
+              <input id="support-custom-amount" class="support-custom-input" type="text" inputmode="decimal" maxlength="12" placeholder="輸入金額" autocomplete="off" aria-describedby="support-status">
             </label>
-            <p id="support-selected-amount" class="support-selected-amount" aria-live="polite">贊助金額：NT$50</p>
+            <p id="support-selected-amount" class="support-selected-amount" aria-live="polite">贊助金額：<span id="support-amount-value">USD$0.99</span></p>
             <a id="support-paypal-link" class="content-link support-paypal-btn is-disabled" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">使用 PayPal 贊助</a>
             <p id="support-status" class="support-status" role="status" aria-live="polite"></p>
-            <p class="support-note">PayPal 付款頁需再次輸入上方選擇的金額，並確認以新台幣（TWD）付款。贊助完全自願。</p>
+            <p class="support-note">請在 PayPal 付款頁輸入上方選擇的美元金額。贊助完全自願。</p>
           </article>
         </section>
         <section class="portal-view" data-panel="system" aria-labelledby="system-title" hidden>
           <h1 id="system-title" tabindex="-1">系統資訊</h1>
           <dl class="system-facts">
             <div><dt>遊戲名稱</dt><dd>Survival Project: Einherjar</dd></div>
-            <div><dt>目前版本</dt><dd>SPE 0.1.3-r13</dd></div>
+            <div><dt>目前版本</dt><dd>SPE 0.1.3-r14</dd></div>
             <div><dt>遊戲平台</dt><dd>Windows，透過 SPE.exe 啟動</dd></div>
             <div><dt>帳號服務</dt><dd>由開服主機的本機玩家入口提供</dd></div>
           </dl>
@@ -237,8 +254,8 @@
         <section class="portal-view" data-panel="download" aria-labelledby="download-title" hidden>
           <h1 id="download-title" tabindex="-1">遊戲下載</h1>
           <div class="download-buttons">
-            <a class="download-button" href="https://github.com/survival-project-einherjar/survival-project-einherjar.github.io/releases/download/v0.1.3-r13/SPE-0.1.3-Setup-zh-TW-r13.exe"><span>0.1.3-r13</span> <span>主程式</span></a>
-            <a class="download-button" href="https://survival-project-einherjar.github.io/updates/SPE-Launcher-0.1.3-r13.exe" download><span>0.1.3-r13</span> <span>更新檔</span></a>
+            <a class="download-button" href="https://github.com/survival-project-einherjar/survival-project-einherjar.github.io/releases/download/v0.1.3-r14/SPE-0.1.3-Setup-zh-TW-r14.exe"><span>0.1.3-r14</span> <span>主程式</span></a>
+            <a class="download-button" href="https://survival-project-einherjar.github.io/updates/SPE-Launcher-0.1.3-r14.exe" download><span>0.1.3-r14</span> <span>更新檔</span></a>
             <a class="download-button download-tool" href="https://survival-project-einherjar.github.io/updates/SPE-Display-Mode.bat" download><span>SPE</span> <span>顯示切換工具</span></a>
           </div>
           <section class="download-notes" aria-labelledby="download-notes-title">

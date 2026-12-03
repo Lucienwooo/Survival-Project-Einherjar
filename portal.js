@@ -22,6 +22,16 @@ const portalNews = {
   ],
   updates: [
     {
+      slug: "spe-0-1-3-r14", date: "2026-12-04", title: "SPE 0.1.3-r14 更新",
+      summary: "調整超銀與技能合成卡，更新官網和圖鑑的美元標價。",
+      body: [
+        "商城超銀保留購買、效期與加成，取消每日贈送 SP。官網會員自選 SP 可照常領取。",
+        "弓與杖移除石像皮膚，現有受影響裝備會重抽合法技能並保留發動率。",
+        "技能合成卡與套組依照網頁版的價格和效果調整。",
+        "圖鑑修正擊退幅度與火鞋加速度，官網 Cash 檔位與雙站 PayPal 贊助採美元標價。"
+      ]
+    },
+    {
       slug: "spe-0-1-3-r13", date: "2026-12-03", title: "SPE 0.1.3-r13 更新",
       body: ["修正森林、地牢與火焰各 5 關的任務結算。通關後會顯示擊倒數、經驗與彩金，並返回原房間。",
         "修正任務開局及角色出生資料重送時造成的進度重置或倒退。",
@@ -418,6 +428,7 @@ if (!forwardPagesHome()) {
   showView()
   showServerArt()
   connectSupport()
+  connectShopCashEstimate()
   if (window.speLocalPortal || publicMemberPortal) {
     connectPlayerPortal()
     refreshDashboard()
@@ -827,22 +838,63 @@ function connectPlayerPortal() {
   update()
 }
 
+function connectShopCashEstimate() {
+  const estimate = document.querySelector("#shop-cash-estimate")
+  if (!estimate) return
+
+  const choices = [...estimate.querySelectorAll("button[data-usd]")]
+  const taiwanQuotes = new Map(choices.map(choice => [Number(choice.dataset.ntd), Number(choice.dataset.credit)]))
+  const custom = estimate.querySelector("#shop-cash-amount")
+  const summary = estimate.querySelector("#shop-cash-total")
+  const min = Number(custom.dataset.min)
+  const max = Number(custom.dataset.max)
+  const rate = Number(estimate.dataset.cashRate)
+  const number = new Intl.NumberFormat("zh-TW")
+
+  function show(currency, amount, credit) {
+    summary.textContent = currency + number.format(amount) + " 可獲得 " + number.format(credit) + " Cash。"
+  }
+
+  for (const choice of choices) {
+    choice.addEventListener("click", () => {
+      custom.value = ""
+      custom.removeAttribute("aria-invalid")
+      for (const item of choices) item.setAttribute("aria-pressed", String(item === choice))
+      show("USD$", Number(choice.dataset.usd), Number(choice.dataset.credit))
+    })
+  }
+
+  custom.addEventListener("input", () => {
+    for (const item of choices) item.setAttribute("aria-pressed", "false")
+    const value = custom.value.trim()
+    const amount = Number(value)
+    const valid = /^\d+$/.test(value) && Number.isSafeInteger(amount) && amount >= min && amount <= max
+    if (valid || !value) custom.removeAttribute("aria-invalid")
+    else custom.setAttribute("aria-invalid", "true")
+    if (valid) show("NT$", amount, taiwanQuotes.get(amount) ?? amount * rate)
+    else if (!value) summary.textContent = "請選擇方案或輸入自訂金額。"
+    else if (amount > max) summary.textContent = "請輸入未超過試算上限的整數金額。"
+    else summary.textContent = `請輸入 NT$${number.format(min)} 以上的整數金額。`
+  })
+}
+
 function connectSupport() {
   const options = document.querySelector("#support-amount-options")
   const custom = document.querySelector("#support-custom-button")
   const field = document.querySelector("#support-custom-field")
   const input = document.querySelector("#support-custom-amount")
-  const label = document.querySelector("#support-selected-amount")
+  const label = document.querySelector("#support-amount-value")
   const status = document.querySelector("#support-status")
   const paypal = document.querySelector("#support-paypal-link")
   const checkout = "https://www.paypal.com/ncp/payment/EZ3B823665D82"
-  const minimum = 50
+  const minimum = 99
   let preset = minimum
-  const presets = [50, 100].map(amount => {
+  const formatAmount = cents => "USD$" + (cents / 100).toFixed(2)
+  const presets = [minimum, 299].map(amount => {
     const element = document.createElement("button")
     element.type = "button"
     element.className = "register-button support-amount-btn"
-    element.textContent = "NT$" + amount
+    element.textContent = formatAmount(amount)
     element.addEventListener("click", () => select(amount))
     options.insertBefore(element, custom)
     return [amount, element]
@@ -850,14 +902,15 @@ function connectSupport() {
 
   function update(showError = false) {
     const raw = input.value.trim()
-    const amount = preset ?? (/^\d+$/.test(raw) ? Number(raw) : NaN)
+    const parts = /^(\d+)(?:\.(\d{1,2}))?$/.exec(raw)
+    const amount = preset ?? (parts ? Number(parts[1]) * 100 + Number((parts[2] ?? "").padEnd(2, "0")) : NaN)
     const valid = Number.isSafeInteger(amount) && amount >= minimum
-    label.textContent = Number.isSafeInteger(amount)
-      ? "贊助金額：NT$" + amount.toLocaleString("zh-TW") : "贊助金額：尚未輸入"
+    label.textContent = valid ? formatAmount(amount) : "尚未輸入"
+    input.setAttribute("aria-invalid", String(showError && !valid && Boolean(raw)))
     if (!showError || valid) status.textContent = ""
     else if (!raw) status.textContent = "請輸入贊助金額"
-    else if (!/^\d+$/.test(raw)) status.textContent = "請輸入整數金額（最低 NT$50）"
-    else status.textContent = "最低贊助金額為 NT$50"
+    else if (!parts) status.textContent = "請輸入美元金額，最多兩位小數。"
+    else status.textContent = "最低贊助金額為 USD$0.99。"
     paypal.href = valid ? checkout : "#"
     paypal.setAttribute("aria-disabled", String(!valid))
     paypal.classList.toggle("is-disabled", !valid)
@@ -874,12 +927,6 @@ function connectSupport() {
   }
 
   custom.addEventListener("click", () => select(null))
-  input.addEventListener("beforeinput", event => {
-    if (event.inputType.startsWith("insert") && event.data && /\D/.test(event.data)) event.preventDefault()
-  })
-  input.addEventListener("paste", event => {
-    if (!/^\d+$/.test(event.clipboardData.getData("text"))) event.preventDefault()
-  })
   input.addEventListener("input", () => update(true))
   paypal.addEventListener("click", event => {
     if (paypal.getAttribute("aria-disabled") === "true") {
