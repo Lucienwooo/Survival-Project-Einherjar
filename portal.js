@@ -22,6 +22,16 @@ const portalNews = {
   ],
   updates: [
     {
+      slug: "spe-0-1-3-r15", date: "2026-12-04", title: "SPE 0.1.3-r15 更新",
+      summary: "修正大廳公會、角色名牌與任務回復，更新官網 Cash 試算。",
+      body: [
+        "大廳顯示當週排行第一名的公會，公會名稱及角色名牌的中文顯示已調整。",
+        "史萊姆的普通類型會沿用任務怪物的資源回復。",
+        "世界頻齒輪選單移除最大化，可拖曳邊框調整大小。",
+        "官網 Cash 試算更新為 USD$1／$3／$6／$15 對應 800／2,800／6,000／16,000 Cash。"
+      ]
+    },
+    {
       slug: "spe-0-1-3-r14", date: "2026-12-04", title: "SPE 0.1.3-r14 更新",
       summary: "調整超銀與技能合成卡，更新官網和圖鑑的美元標價。",
       body: [
@@ -843,7 +853,7 @@ function connectShopCashEstimate() {
   if (!estimate) return
 
   const choices = [...estimate.querySelectorAll("button[data-usd]")]
-  const taiwanQuotes = new Map(choices.map(choice => [Number(choice.dataset.ntd), Number(choice.dataset.credit)]))
+  const taiwanQuotes = new Map(choices.map(choice => [Number(choice.dataset.ntd), Number(choice.dataset.ntdCredit)]))
   const custom = estimate.querySelector("#shop-cash-amount")
   const summary = estimate.querySelector("#shop-cash-total")
   const min = Number(custom.dataset.min)
