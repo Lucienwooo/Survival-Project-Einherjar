@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="form-action 'none'; connect-src 'none'">
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
   <link rel="stylesheet" href="style.css?v=server-status-1">
-  <script src="portal.js?v=release-013-public-split-1" defer></script>
+  <link rel="stylesheet" href="member-equipment.css?v=4">
+  <link rel="stylesheet" href="member-sidebar.css?v=1">
+  <script src="portal.js?v=release-013" defer></script>
+  <script src="register.js?v=public-1" defer></script>
+  <script type="module" src="member-equipment.js?v=6"></script>
 </head>
 <body>
   <div class="launcher">
@@ -28,20 +31,46 @@
       <a class="home-tab" href="#home" data-view="home" aria-current="page">
         <img src="assets/mushroom.png" alt="" width="22" height="22">首頁
       </a>
-      <a href="https://5090x.tailc3f34e.ts.net/register/portal/#guild" data-view="guild" referrerpolicy="no-referrer">公會</a>
-      <a href="https://5090x.tailc3f34e.ts.net/register/portal/#member" data-view="member" referrerpolicy="no-referrer">會員</a>
+      <a href="#guild" data-view="guild">公會</a>
+      <a href="#member" data-view="member">會員</a>
       <a href="#ecology" data-view="ecology">生態</a>
       <a href="#shop" data-view="shop">商城</a>
       <a href="#support" data-view="support">贊助</a>
     </nav>
     <div class="portal-layout">
       <aside class="portal-sidebar" aria-label="玩家入口">
-        <section class="login-panel" aria-labelledby="login-title">
-          <h2 id="login-title" class="launcher-band">會員入口</h2>
-          <nav class="login-fields sidebar-links" aria-label="會員入口">
-            <a class="member-portal-link" href="https://5090x.tailc3f34e.ts.net/register/portal/#member" referrerpolicy="no-referrer">登入</a>
-            <a class="member-portal-link" href="https://5090x.tailc3f34e.ts.net/register/" referrerpolicy="no-referrer">註冊</a>
-          </nav>
+        <section class="login-panel" id="login-panel" aria-labelledby="login-title">
+          <h2 id="login-title" class="launcher-band">帳號登入</h2>
+          <div class="login-fields">
+            <p id="login-status" class="login-status" role="status">確認登入狀態…</p>
+            <form id="login-form" method="post" action="./login" hidden>
+              <label for="login-account">登入帳號</label>
+              <input id="login-account" name="account" type="text" required pattern="[A-Za-z0-9]{6,16}" maxlength="16" autocomplete="username">
+              <label for="login-password">密碼</label>
+              <input id="login-password" name="password" type="password" required minlength="6" maxlength="16" autocomplete="current-password">
+              <button id="login-submit" class="register-button" type="submit">登入</button>
+            </form>
+            <section id="member-profile" aria-labelledby="login-title" hidden>
+              <dl class="member-sidebar-facts">
+                <div><dt>遊戲 ID</dt><dd id="member-account"></dd></div>
+                <div><dt>公會</dt><dd id="member-guild"></dd></div>
+                <div><dt>公會職位</dt><dd id="member-rank"></dd></div>
+                <div><dt>公會職稱</dt><dd id="member-guild-title"></dd></div>
+              </dl>
+              <h3 class="member-sidebar-spirit-title">精靈卡</h3>
+              <dl class="member-sidebar-spirit">
+                <div data-spirit="water"><dt>水</dt><dd id="member-spirit-water"></dd></div>
+                <div data-spirit="fire"><dt>火</dt><dd id="member-spirit-fire"></dd></div>
+                <div data-spirit="earth"><dt>土</dt><dd id="member-spirit-earth"></dd></div>
+                <div data-spirit="wind"><dt>風</dt><dd id="member-spirit-wind"></dd></div>
+              </dl>
+            </section>
+            <button id="logout" class="register-button" type="button" hidden>登出</button>
+            <div class="login-links" id="login-links" hidden>
+              <a href="#forgot" data-view="forgot">忘記密碼</a>
+              <a href="#register" data-view="register">建立帳號</a>
+            </div>
+          </div>
         </section>
         <nav class="sidebar-links" aria-label="遊戲資源">
           <a href="#download" data-view="download">遊戲下載</a>
@@ -67,7 +96,7 @@
               <span class="server-count" data-server-count>—</span>
             </li>
           </ul>
-          <a class="content-link" href="https://5090x.tailc3f34e.ts.net/register/portal/#member" referrerpolicy="no-referrer">前往會員入口查看即時狀態</a>
+          <a class="content-link" id="server-status-portal" href="https://5090x.tailc3f34e.ts.net/register/portal/" hidden>查看即時狀態</a>
         </section>
       </aside>
       <main id="portal-content" class="portal-content">
@@ -83,7 +112,7 @@
           </section>
           <section class="portal-notice home-section" aria-labelledby="home-ranking-title">
             <header><h2 id="home-ranking-title">公會排名</h2><a class="content-link" href="#rankings">本週排名</a></header>
-            <div class="rankings" data-rankings><p>即時排名可至會員入口查看。</p></div>
+            <div class="rankings" data-rankings><p>公開排行榜資料尚未連接。</p></div>
           </section>
         </section>
         <section class="portal-view" data-panel="announcements" aria-labelledby="announcements-title" hidden>
@@ -106,21 +135,21 @@
           <h1 id="rankings-title" tabindex="-1">公會排名</h1>
           <article class="portal-notice">
             <h2>本週公會積分</h2>
-            <p><a class="content-link" href="https://5090x.tailc3f34e.ts.net/register/portal/#rankings" referrerpolicy="no-referrer">前往會員入口查看即時排名</a></p>
+            <div class="rankings" data-rankings><p>公開排行榜資料尚未連接。</p></div>
           </article>
         </section>
         <section class="portal-view" data-panel="guild" aria-labelledby="guild-title" hidden>
           <h1 id="guild-title" tabindex="-1">公會</h1>
           <div id="guild-content" aria-live="polite">
             <p>登入後即可查看所有公會、建立公會或申請加入。</p>
-            <p><a class="content-link" href="https://5090x.tailc3f34e.ts.net/register/portal/#guild" referrerpolicy="no-referrer">前往公會管理</a></p>
           </div>
         </section>
         <section class="portal-view" data-panel="member" aria-labelledby="member-title" hidden>
           <h1 id="member-title" tabindex="-1">會員</h1>
-          <div class="portal-notice">
+          <div id="member-equipment" hidden></div>
+          <div class="portal-notice" id="member-access">
             <h2>帳號概覽</h2>
-            <p><a class="content-link" href="https://5090x.tailc3f34e.ts.net/register/portal/#member" referrerpolicy="no-referrer">前往會員入口登入</a></p>
+            <p id="member-access-message">請使用左側欄位，以遊戲登入帳號登入。</p>
           </div>
         </section>
         <section class="portal-view" data-panel="ecology" aria-labelledby="ecology-title" hidden>
@@ -236,6 +265,24 @@
             <p>開啟 SPE.exe 進入遊戲後，請使用登入帳號與密碼登入。</p>
             <a class="register-button" href="https://5090x.tailc3f34e.ts.net/register/" referrerpolicy="no-referrer">前往帳號註冊</a>
           </div>
+          <form id="register-form" class="portal-form" method="post" hidden>
+            <label for="username">登入帳號</label>
+            <input id="username" name="user_name" type="text" required pattern="[A-Za-z0-9]{6,12}"
+              minlength="6" maxlength="12" autocomplete="username" autocapitalize="none" spellcheck="false"
+              aria-describedby="account-hint">
+            <p class="hint" id="account-hint">6–12 個英文字母或數字。</p>
+            <label for="password">遊戲密碼</label>
+            <div class="password-field">
+              <input id="password" name="password" type="password" required pattern="[!-~]{6,12}"
+                minlength="6" maxlength="12" autocomplete="new-password" aria-describedby="password-hint">
+              <button id="show-password" class="show-password" type="button" aria-pressed="false">顯示</button>
+            </div>
+            <p class="hint" id="password-hint">6–12 個半形字元，不含空白。</p>
+            <label for="confirmation">確認密碼</label>
+            <input id="confirmation" type="password" required minlength="6" maxlength="12" autocomplete="new-password">
+            <button id="submit" class="register-button" type="submit" disabled>建立遊戲帳號</button>
+            <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+          </form>
         </section>
       </main>
     </div>
