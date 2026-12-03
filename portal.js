@@ -22,6 +22,13 @@ const portalNews = {
   ],
   updates: [
     {
+      slug: "spe-0-1-3-r8", date: "2026-12-03", title: "SPE 0.1.3-r8 更新",
+      body: ["卡片商店的現金加值與卡片詳情的點數儲值會用 Windows 預設瀏覽器開啟官網商城。",
+        "調整世界頻聊天室的滑鼠處理，改善收合成泡泡及在卡片商店操作時的遊戲頓挫。",
+        "Launcher 右下角顯示完整版本 0.1.3-r8。官網排名已列出現有公會，遊戲內公會資料及獎勵待後端切換後生效。",
+        "已安裝遊戲的玩家重新開啟 SPE.exe 即可更新。"],
+    },
+    {
       slug: "spe-0-1-3-r7", date: "2026-12-03", title: "SPE 0.1.3-r7 更新",
       body: ["浮動聊天室的世界、交易、公會與密語可分別設定通知，分頁和收合泡泡會顯示未讀紅點。",
         "改善遊戲原生輸入框與舊式注音的相容性，小型遊戲封包可由啟動器即時送出。",
@@ -367,7 +374,8 @@ function forwardPagesHome() {
   if (!pagesHome || location.hash === "#download") return false
   const target = new URL(portalUrl)
   const requested = location.hash.slice(1)
-  if (views.has(homeNewsView(requested))) target.hash = location.hash
+  const destination = requested === "register/portal/#shop" ? "shop" : requested
+  if (views.has(homeNewsView(destination))) target.hash = destination
   location.replace(target.href)
   return true
 }
