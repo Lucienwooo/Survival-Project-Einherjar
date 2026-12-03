@@ -22,6 +22,13 @@ const portalNews = {
   ],
   updates: [
     {
+      slug: "spe-0-1-3-r9", date: "2026-12-03", title: "SPE 0.1.3-r9 更新",
+      body: ["世界頻改為獨立程序，由 SPE.exe 隨遊戲啟動。泡泡可按右鍵關閉，在遊戲內按 F1 重新顯示。",
+        "新後端將修正交流房重進後介面消失，以及五個訓練關卡的載入流程。",
+        "新版後端將同步官網公會、成員職位及排名。新建公會與自訂幹部稱號需符合遊戲內的 Big5 長度限制。",
+        "已安裝遊戲的玩家重新開啟 SPE.exe 即可更新。伺服器修正於正式服切換後生效。"],
+    },
+    {
       slug: "spe-0-1-3-r8", date: "2026-12-03", title: "SPE 0.1.3-r8 更新",
       body: ["卡片商店的現金加值與卡片詳情的點數儲值會用 Windows 預設瀏覽器開啟官網商城。",
         "調整世界頻聊天室的滑鼠處理，改善收合成泡泡及在卡片商店操作時的遊戲頓挫。",
@@ -468,15 +475,19 @@ function connectPlayerPortal() {
     })
   }
 
+  const guildGameTextHint = "最多 12 個半形字元或 6 個中文字，可混用。請使用遊戲支援的 Big5 字元。"
+
   function guildCreation() {
     const section = card("建立公會")
     const form = element("form")
     const name = element("input")
-    Object.assign(name, { type: "text", maxLength: 32, required: true, autocomplete: "off" })
+    Object.assign(name, { type: "text", minLength: 1, maxLength: 12, required: true, autocomplete: "off" })
+    const hint = element("p", guildGameTextHint, "guild-name-status")
+    hint.id = "guild-name-hint"
     const notice = element("p", "", "guild-name-status")
     notice.id = "guild-name-status"
     notice.setAttribute("role", "status")
-    name.setAttribute("aria-describedby", notice.id)
+    name.setAttribute("aria-describedby", hint.id + " " + notice.id)
     let pending
     const check = button("確認名稱", async () => {
       if (!name.reportValidity()) return
@@ -748,7 +759,8 @@ function connectPlayerPortal() {
       if (canManageOfficers && player.role === "member") {
         const form = element("form", undefined, "guild-title-form")
         const title = element("input")
-        Object.assign(title, { type: "text", maxLength: 24, value: player.officer_title, placeholder: "幹部稱號" })
+        Object.assign(title, { type: "text", maxLength: 12, value: player.officer_title,
+          placeholder: "幹部稱號", title: guildGameTextHint + " 留白會在遊戲中顯示「幹部」。" })
         title.setAttribute("aria-label", player.name + " 的幹部稱號")
         form.append(title)
         submit(form, officer ? "儲存幹部稱號" : "設為幹部", () =>
