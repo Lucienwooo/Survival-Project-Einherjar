@@ -1,6 +1,7 @@
 const panel = document.querySelector("#member-equipment")
 const slotNames = { magic: "魔法", weapon: "武器", armor: "防具", pet: "寵物" }
 const spSlots = ["magic", "weapon", "armor"]
+const memberChangeSlots = [...spSlots, "pet"]
 const stats = {
   max_speed: ["增加最大速度", "減少最大速度"], attack_speed: ["增加攻擊速度", "減少攻擊速度"],
   attack_time: ["增加攻擊時間", "減少攻擊時間"], attack_wait: ["增加蓄力時間", "減少蓄力時間"],
@@ -155,7 +156,7 @@ function memberEquipment(root) {
   function refreshSave() {
     const receipt = catalog?.receipt
     const phase = catalog?.change?.phase
-    const changed = editing && spSlots.some(slot =>
+    const changed = editing && memberChangeSlots.some(slot =>
       ["id", "s1", "s2"].some(key => selection[slot]?.[key] !== receipt.selection[slot]?.[key]))
     edit.hidden = !receipt || editing
     edit.disabled = Boolean(activeRequest) || phase === "changing" || phase === "cooldown"
@@ -270,7 +271,7 @@ function memberEquipment(root) {
       pick.append(image(card))
       pick.setAttribute("aria-label", card ? `更換${title} ${card.name}` : `選擇${title}`)
       pick.setAttribute("aria-haspopup", "dialog")
-      pick.disabled = Boolean(catalog.receipt) && (!editing || slot === "pet")
+      pick.disabled = Boolean(catalog.receipt) && !editing
       pick.addEventListener("click", () => picker(slot, pick))
       cell.append(heading, pick)
       if (!card) return cell
@@ -315,7 +316,7 @@ function memberEquipment(root) {
     status.textContent = change ? "正在確認下線並更換裝備…" : "正在確認領取…"
     try {
       const input = change ? {
-        selection: Object.fromEntries(spSlots.map(slot => [slot, selection[slot]])),
+        selection: Object.fromEntries(memberChangeSlots.map(slot => [slot, selection[slot]])),
         revision: catalog.change.revision
       } : { selection }
       const result = await request(change ? "member-equipment-change" : "member-equipment-claim", input, pending.signal)
@@ -344,7 +345,7 @@ function memberEquipment(root) {
     const confirmation = node("div", "member-gear-confirm")
     const summary = node("ul")
     for (const [slot, title] of Object.entries(slotNames)) {
-      if (editing && !spSlots.includes(slot)) continue
+      if (editing && !memberChangeSlots.includes(slot)) continue
       const item = selection[slot]
       const card = cardById.get(item.id)
       const [one, two] = catalog.skills[card.type]
@@ -373,7 +374,7 @@ function memberEquipment(root) {
   edit.addEventListener("click", async () => {
     if (!await loadCatalog(true) || root.hidden || !catalog?.receipt || catalog.change?.phase !== "ready") return
     editing = true
-    status.textContent = "可更換魔法、武器與防具卡的種類及技能。"
+    status.textContent = "可更換魔法、武器、防具與寵物卡的種類及技能。"
     render()
     grid.querySelector(".member-gear-card:not(:disabled)")?.focus()
   })
