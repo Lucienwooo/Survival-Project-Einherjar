@@ -22,6 +22,18 @@ const portalNews = {
   ],
   updates: [
     {
+      slug: "spe-0-1-4", date: "2026-12-04", title: "SPE 0.1.4 更新",
+      summary: "修正不可能任務 300 多人換關，更新遊戲原生泡泡和公告設定。",
+      body: [
+        "不可能任務 300 多人通關時，房主與隊員會收到相同的關卡結算與換關通知。",
+        "調整人物聊天泡泡的繁中文字寬與置中，並翻譯任務限制提示。",
+        "GMApp 可將公告停止設定套用到全部頻道。",
+        "有限期黃金裝備會依實際經過時間扣除天數，離線期間也會計入。",
+        "公會會長可在官網預覽、上傳、更換或移除遊戲徽章。",
+        "頻道選擇畫面的階級、公會與職稱欄標更新。",
+      ]
+    },
+    {
       slug: "spe-0-1-3-r16", date: "2026-12-04", title: "SPE 0.1.3-r16 更新",
       summary: "修正五種競技與任務練習的結算，恢復公會名次。",
       body: [
@@ -531,6 +543,103 @@ function connectPlayerPortal() {
 
   const guildGameTextHint = "最多 12 個半形字元或 6 個中文字，可混用。請使用遊戲支援的 Big5 字元。"
 
+  const emblemWidth = 12
+  const emblemHeight = 13
+
+  function emblemCanvas(emblem, className) {
+    const canvas = element("canvas", undefined, className)
+    canvas.width = emblemWidth
+    canvas.height = emblemHeight
+    canvas.setAttribute("role", "img")
+    canvas.setAttribute("aria-label", "公會徽章")
+    if (!emblem) return canvas
+    const context = canvas.getContext("2d")
+    const image = context.createImageData(emblemWidth, emblemHeight)
+    for (let i = 0; i < image.data.length; i += 4) {
+      const pixel = parseInt(emblem.slice(i, i + 2), 16) | (parseInt(emblem.slice(i + 2, i + 4), 16) << 8)
+      image.data[i] = (pixel >> 11) * 255 / 31
+      image.data[i + 1] = ((pixel >> 5) & 63) * 255 / 63
+      image.data[i + 2] = (pixel & 31) * 255 / 31
+      image.data[i + 3] = 255
+    }
+    context.putImageData(image, 0, 0)
+    return canvas
+  }
+
+  async function readEmblem(file) {
+    const sizeError = "請選擇不超過 256 KB、寬高各不超過 512 像素的 PNG 圖片。"
+    if (file.size < 33 || file.size > 256 * 1024) throw new Error(sizeError)
+    const header = new DataView(await file.slice(0, 24).arrayBuffer())
+    const width = header.getUint32(16)
+    const height = header.getUint32(20)
+    if (header.getUint32(0) !== 0x89504e47 || header.getUint32(4) !== 0x0d0a1a0a ||
+        header.getUint32(8) !== 13 || header.getUint32(12) !== 0x49484452 ||
+        !width || !height || width > 512 || height > 512) throw new Error(sizeError)
+    const bitmap = await createImageBitmap(file)
+    try {
+      const context = emblemCanvas().getContext("2d")
+      const scale = Math.min(emblemWidth / width, emblemHeight / height)
+      const w = Math.max(1, Math.round(width * scale))
+      const h = Math.max(1, Math.round(height * scale))
+      context.fillStyle = "#10253a"
+      context.fillRect(0, 0, emblemWidth, emblemHeight)
+      context.imageSmoothingEnabled = false
+      context.drawImage(bitmap, Math.floor((emblemWidth - w) / 2), Math.floor((emblemHeight - h) / 2), w, h)
+      const { data } = context.getImageData(0, 0, emblemWidth, emblemHeight)
+      let emblem = ""
+      for (let i = 0; i < data.length; i += 4) {
+        const pixel = ((data[i] >> 3) << 11) | ((data[i + 1] >> 2) << 5) | (data[i + 2] >> 3)
+        emblem += (pixel & 255).toString(16).padStart(2, "0") + (pixel >> 8).toString(16).padStart(2, "0")
+      }
+      return emblem
+    } finally {
+      bitmap.close()
+    }
+  }
+
+  function guildEmblemEditor(saved) {
+    const section = card("公會徽章")
+    const preview = element("div", undefined, "guild-emblem-preview")
+    if (saved) preview.append(emblemCanvas(saved))
+    const input = element("input")
+    input.type = "file"
+    input.accept = "image/png"
+    const status = element("p", "", "guild-name-status")
+    status.setAttribute("role", "status")
+    let emblem = null
+    const save = button("儲存徽章", () => {
+      if (emblem) update("guild-emblem", { emblem })
+    })
+    save.disabled = true
+    input.addEventListener("change", async () => {
+      const file = input.files[0]
+      emblem = null
+      save.disabled = true
+      status.textContent = ""
+      status.dataset.error = "false"
+      preview.replaceChildren(...(saved ? [emblemCanvas(saved)] : []))
+      if (!file) return
+      try {
+        const pixels = await readEmblem(file)
+        if (file !== input.files[0]) return
+        emblem = pixels
+        preview.replaceChildren(emblemCanvas(emblem))
+        save.disabled = false
+      } catch (error) {
+        if (file !== input.files[0]) return
+        status.dataset.error = "true"
+        status.textContent = error instanceof DOMException ? "無法讀取這張 PNG 圖片。" : error.message
+      }
+    })
+    const actions = element("div", undefined, "guild-actions")
+    actions.append(save)
+    if (saved) actions.append(button("移除徽章", () => update("guild-emblem", { emblem: null }), { danger: true }))
+    section.append(preview, field("選擇圖片", input),
+      element("p", "PNG，最多 256 KB，寬高各 512 像素。遊戲顯示 12 × 13 像素，透明區域會填上深藍底色。"),
+      status, actions)
+    return section
+  }
+
   function guildCreation() {
     const section = card("建立公會")
     const form = element("form")
@@ -611,6 +720,7 @@ function connectPlayerPortal() {
       const row = element("li", undefined, "guild-directory-row")
       const details = element("div")
       const name = element("h3", guild.name)
+      if (guild.emblem) name.prepend(emblemCanvas(guild.emblem, "guild-emblem-inline"))
       const count = element("p", `${format.format(guild.members)}／${format.format(guild.capacity)} 人 · ${approval ? "審核加入" : "自動加入"}`)
       if (full) count.append(element("span", "額滿", "guild-capacity-full"))
       details.append(name, count)
@@ -662,6 +772,7 @@ function connectPlayerPortal() {
         const success = {
           create: "公會已建立。", join: state.guild ? "已加入公會。" : "已提交加入申請，等待會長審核。",
           rules: "公會規則已儲存。", approve: "已核准加入申請。", reject: "已拒絕加入申請。",
+          "guild-emblem": args.emblem === null ? "公會徽章已移除。" : "公會徽章已儲存。",
         }
         feedback.textContent = success[action] || "已更新公會資料。"
       }
@@ -719,7 +830,10 @@ function connectPlayerPortal() {
     const isLeader = member.role === "leader"
     const roleName = player => Number(player.is_officer) ? "幹部" : roles[player.role]
     const canManageOfficers = isLeader || (member.role === "deputy" && Boolean(Number(guild.deputy_manage_officers)))
-    content.append(element("h2", guild.name + " · " + roleName(member)))
+    const emblem = (state.guilds ?? []).find(entry => Number(entry.id) === Number(guild.id))?.emblem
+    const heading = element("h2", guild.name + " · " + roleName(member))
+    if (emblem) heading.prepend(emblemCanvas(emblem, "guild-emblem-inline"))
+    content.append(heading)
     const stats = element("div", undefined, "guild-grid guild-stats")
     for (const [title, value] of [
       ["公會人數", members.length + "／" + guild.capacity],
@@ -841,6 +955,7 @@ function connectPlayerPortal() {
     }
     for (const [week, list] of weeks) weekly.append(element("h3", week + " 起"), list)
     if (!history.length) weekly.append(element("p", "目前沒有遊戲公會點數紀錄。"))
+    if (isLeader) content.append(guildEmblemEditor(emblem))
     content.append(roster, weekly, guildDirectory(state))
   }
 

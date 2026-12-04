@@ -499,3 +499,7 @@ input {
 .cash-plan:hover { border-color: #e8ba6b; }
 .cash-fieldset > label { display: block; margin: 12px 0 4px; }
 .cash-hint { margin: 6px 0 0; color: var(--cash-muted, #aec4d9); font-size: .875rem; line-height: 1.5; }
+
+.guild-emblem-inline { width: 24px; height: 26px; margin-inline-end: 8px; vertical-align: middle; image-rendering: pixelated; }
+.guild-emblem-preview canvas { display: block; width: 48px; height: 52px; margin-bottom: 8px; image-rendering: pixelated; }
+.guild-actions .register-button:disabled { opacity: .66; cursor: default; }
