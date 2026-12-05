@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1">
   <link rel="stylesheet" href="member-equipment.css?v=4">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
-  <script src="portal.js?v=release-015-r3-1" defer></script>
+  <script src="portal.js?v=release-015-r4-1" defer></script>
   <script src="register.js?v=public-1" defer></script>
   <script type="module" src="member-equipment.js?v=7"></script>
 </head>
@@ -156,7 +156,6 @@
           <h1 id="ecology-title" tabindex="-1">生態</h1>
           <article class="portal-notice" aria-labelledby="chest-event-title">
             <h2 id="chest-event-title">寶箱隨機事件</h2>
-            <p><strong>即將上線，目前尚未生效。</strong></p>
             <p>拉格納與比約恩採相同規則。每開一個寶箱都會獨立抽一次倍率，結果只會是下表其中一種，不疊加，也沒有保底。</p>
             <div class="ecology-table" role="region" aria-label="寶箱彩金倍率" tabindex="0">
               <table>
@@ -174,8 +173,7 @@
           </article>
           <article class="portal-notice" aria-labelledby="fusion-notice-title">
             <h2 id="fusion-notice-title">裝備合成公告</h2>
-            <p><strong>即將上線，目前尚未生效。</strong></p>
-            <p>合成到 8 等時全頻道綠字公告，合成到 9 等時全頻道紅字公告，格式為「『系統』玩家：玩家名稱，成功合成水魔8！」。</p>
+            <p>等級合成成功到 8 等或 9 等時會全頻道公告，格式為「『系統』玩家：玩家名稱，成功合成水魔8！」。目前 8 等與 9 等的公告都以系統公告的顏色顯示，綠字與紅字的區分會在之後的更新加入。</p>
             <div class="ecology-table" role="region" aria-label="合成公告的裝備簡稱" tabindex="0">
               <table>
                 <thead><tr><th scope="col">類別</th><th scope="col">公告中的簡稱</th></tr></thead>
@@ -189,9 +187,25 @@
           </article>
           <article class="portal-notice" aria-labelledby="monster-reward-title">
             <h2 id="monster-reward-title">怪物獎勵分配</h2>
-            <p><strong>即將上線，目前尚未生效。</strong></p>
-            <p>任務關卡的獎勵依關卡總額分配。小怪分為前半段與後半段，後半段的總額較高；即將上線的調整是同一段內每隻怪物的獎勵會隨機浮動，有高有低，各段總額不變。頭目另外計算，不受浮動影響。</p>
+            <p>任務關卡的獎勵依關卡總額分配。小怪分為前半段與後半段，後半段的總額較高；同一段內每隻怪物的獎勵會隨機浮動，有高有低，各段總額不變。頭目另外計算，不受浮動影響。</p>
             <p>多人任務的獎勵依各玩家對該怪物造成的傷害比例分配。</p>
+          </article>
+          <article class="portal-notice" aria-labelledby="market-rules-title">
+            <h2 id="market-rules-title">個人商店搜尋（拍賣場）</h2>
+            <p>拉格納與比約恩共用同一份上架清單。可上架卡片與精靈，其他玩家可在大廳的個人商店搜尋購買。</p>
+            <div class="ecology-table" role="region" aria-label="拍賣場規則" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">項目</th><th scope="col">規則</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">上架期限</th><td>7 天，到期自動退回背包</td></tr>
+                  <tr><th scope="row">手續費</th><td>成交價的 5%，成交時由賣家負擔</td></tr>
+                  <tr><th scope="row">上架數量</th><td>每人同時最多 10 件</td></tr>
+                  <tr><th scope="row">價格</th><td>1 至 200,000,000 彩金</td></tr>
+                  <tr><th scope="row">不可上架</th><td>有期限的卡片、會員領取的裝備、裝備中的卡片</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>不能購買自己上架的商品；背包已滿時無法購買。賣家離線時成交的彩金會直接入帳，下次登入即可看到。</p>
           </article>
           <article class="portal-notice" aria-labelledby="quest-resource-title">
             <h2 id="quest-resource-title">一般任務資源上限</h2>
@@ -285,7 +299,7 @@
           <h1 id="system-title" tabindex="-1">系統資訊</h1>
           <dl class="system-facts">
             <div><dt>遊戲名稱</dt><dd>Survival Project: Einherjar</dd></div>
-            <div><dt>目前版本</dt><dd>SPE 0.1.5-r3</dd></div>
+            <div><dt>目前版本</dt><dd>SPE 0.1.5-r4</dd></div>
             <div><dt>遊戲平台</dt><dd>Windows，透過 SPE.exe 啟動</dd></div>
             <div><dt>帳號服務</dt><dd>由開服主機的本機玩家入口提供</dd></div>
           </dl>
@@ -293,8 +307,8 @@
         <section class="portal-view" data-panel="download" aria-labelledby="download-title" hidden>
           <h1 id="download-title" tabindex="-1">遊戲下載</h1>
           <div class="download-buttons">
-            <a class="download-button" href="https://github.com/survival-project-einherjar/survival-project-einherjar.github.io/releases/download/v0.1.5-r3/SPE-0.1.5-Setup-zh-TW-r3.exe"><span>0.1.5-r3</span> <span>主程式</span></a>
-            <a class="download-button" href="https://survival-project-einherjar.github.io/updates/SPE-Launcher-0.1.5-r3.exe" download><span>0.1.5-r3</span> <span>更新檔</span></a>
+            <a class="download-button" href="https://github.com/survival-project-einherjar/survival-project-einherjar.github.io/releases/download/v0.1.5-r4/SPE-0.1.5-Setup-zh-TW-r4.exe"><span>0.1.5-r4</span> <span>主程式</span></a>
+            <a class="download-button" href="https://survival-project-einherjar.github.io/updates/SPE-Launcher-0.1.5-r4.exe" download><span>0.1.5-r4</span> <span>更新檔</span></a>
             <a class="download-button download-tool" href="https://survival-project-einherjar.github.io/updates/SPE-Display-Mode.bat" download><span>SPE</span> <span>顯示切換工具</span></a>
           </div>
           <section class="download-notes" aria-labelledby="download-notes-title">
