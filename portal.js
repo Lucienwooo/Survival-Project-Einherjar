@@ -1063,6 +1063,19 @@ function connectShopCashEstimate() {
   const min = Number(custom.dataset.min)
   const max = Number(custom.dataset.max)
   const rate = Number(estimate.dataset.cashRate)
+  const checkout = document.querySelector("#shop-cash-open")
+  let selectedQuote = null
+
+  function selectQuote(currency, amount) {
+    selectedQuote = currency ? { currency, amount } : null
+    if (checkout) checkout.disabled = !selectedQuote
+  }
+  checkout?.addEventListener("click", () => {
+    if (!selectedQuote) return
+    const url = new URL("/register/cash/", portalUrl)
+    url.search = new URLSearchParams(selectedQuote)
+    location.assign(url.href)
+  })
   const number = new Intl.NumberFormat("zh-TW")
 
   function show(currency, amount, credit) {
@@ -1074,6 +1087,7 @@ function connectShopCashEstimate() {
       custom.value = ""
       custom.removeAttribute("aria-invalid")
       for (const item of choices) item.setAttribute("aria-pressed", String(item === choice))
+      selectQuote("USD", Number(choice.dataset.usd))
       show("USD$", Number(choice.dataset.usd), Number(choice.dataset.credit))
     })
   }
@@ -1085,6 +1099,7 @@ function connectShopCashEstimate() {
     const valid = /^\d+$/.test(value) && Number.isSafeInteger(amount) && amount >= min && amount <= max
     if (valid || !value) custom.removeAttribute("aria-invalid")
     else custom.setAttribute("aria-invalid", "true")
+    selectQuote(valid ? "TWD" : null, amount)
     if (valid) show("NT$", amount, taiwanQuotes.get(amount) ?? amount * rate)
     else if (!value) summary.textContent = "請選擇方案或輸入自訂金額。"
     else if (amount > max) summary.textContent = "請輸入未超過試算上限的整數金額。"
