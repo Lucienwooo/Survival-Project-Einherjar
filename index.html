@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1">
   <link rel="stylesheet" href="member-equipment.css?v=4">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
-  <script src="portal.js?v=release-015-r2-guild-emblem-1" defer></script>
+  <script src="portal.js?v=release-015-r13-events-1" defer></script>
   <script src="register.js?v=public-1" defer></script>
   <script type="module" src="member-equipment.js?v=7"></script>
 </head>
@@ -154,6 +154,42 @@
         </section>
         <section class="portal-view" data-panel="ecology" aria-labelledby="ecology-title" hidden>
           <h1 id="ecology-title" tabindex="-1">生態</h1>
+          <article class="portal-notice" aria-labelledby="chest-event-title">
+            <h2 id="chest-event-title">寶箱隨機事件</h2>
+            <p>拉格納與比約恩採相同規則。每開一個寶箱都會獨立抽一次倍率，結果只會是下表其中一種，不疊加，也沒有保底。</p>
+            <div class="ecology-table" role="region" aria-label="寶箱彩金倍率" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">結果</th><th scope="col">機率</th><th scope="col">備註</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">原本的彩金</th><td>63.9%</td><td></td></tr>
+                  <tr><th scope="row">2 倍彩金</th><td>25%</td><td></td></tr>
+                  <tr><th scope="row">2.5 倍彩金</th><td>10%</td><td></td></tr>
+                  <tr><th scope="row">3 倍彩金</th><td>1%</td><td></td></tr>
+                  <tr><th scope="row">10 倍彩金</th><td>0.1%</td><td>全頻道公告</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>開出 10 倍時，全頻道會顯示「『系統』玩家：xxxx，開出10倍彩金寶箱！」。寶箱只發放彩金，不計經驗。</p>
+          </article>
+          <article class="portal-notice" aria-labelledby="fusion-notice-title">
+            <h2 id="fusion-notice-title">裝備合成公告</h2>
+            <p>合成到 8 等時全頻道綠字公告，合成到 9 等時全頻道紅字公告，格式為「『系統』玩家：玩家名稱，成功合成水魔8！」。</p>
+            <div class="ecology-table" role="region" aria-label="合成公告的裝備簡稱" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">類別</th><th scope="col">公告中的簡稱</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">魔法</th><td>火魔、水魔、土魔、風魔</td></tr>
+                  <tr><th scope="row">武器</th><td>火、水、土、風 ＋ 劍、杖、斧、弓（例：火劍、水杖）</td></tr>
+                  <tr><th scope="row">防具</th><td>火、水、土、風 ＋ 甲、垂、鞋、盾（例：土甲、風垂）</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <article class="portal-notice" aria-labelledby="monster-reward-title">
+            <h2 id="monster-reward-title">怪物獎勵分配</h2>
+            <p>任務關卡的獎勵依關卡總額分配。小怪分為前半段與後半段，後半段的總額較高；同一段內每隻怪物的獎勵會隨機浮動，有高有低，各段總額不變。頭目另外計算，不受浮動影響。</p>
+            <p>多人任務的獎勵依各玩家對該怪物造成的傷害比例分配。</p>
+          </article>
           <article class="portal-notice" aria-labelledby="quest-resource-title">
             <h2 id="quest-resource-title">一般任務資源上限</h2>
             <p>拉格納與比約恩採相同規則。擊殺掉落的水、火、土、風精靈卡由同房玩家共用每場上限。每次有效擊殺有機會發放 1 張給擊殺者，實際張數取決於有效擊殺數與掉落結果。</p>
