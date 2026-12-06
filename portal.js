@@ -1065,57 +1065,39 @@ function connectPlayerPortal() {
 }
 
 function connectShopCashEstimate() {
-  const estimate = document.querySelector("#shop-cash-estimate")
-  if (!estimate) return
-
-  const choices = [...estimate.querySelectorAll("button[data-usd]")]
-  const taiwanQuotes = new Map(choices.map(choice => [Number(choice.dataset.ntd), Number(choice.dataset.ntdCredit)]))
-  const custom = estimate.querySelector("#shop-cash-amount")
-  const summary = estimate.querySelector("#shop-cash-total")
-  const min = Number(custom.dataset.min)
-  const max = Number(custom.dataset.max)
-  const rate = Number(estimate.dataset.cashRate)
+  const overseas = document.querySelector("#shop-cash-estimate")
+  const taiwan = document.querySelector("#shop-cash-taiwan")
   const checkout = document.querySelector("#shop-cash-open")
-  let selectedQuote = null
-
-  function selectQuote(currency, amount) {
-    selectedQuote = currency ? { currency, amount } : null
-    if (checkout) checkout.disabled = !selectedQuote
-  }
-  checkout?.addEventListener("click", () => {
-    if (!selectedQuote) return
-    const url = new URL("/register/cash/", portalUrl)
-    url.search = new URLSearchParams(selectedQuote)
-    location.assign(url.href)
-  })
   const number = new Intl.NumberFormat("zh-TW")
 
-  function show(currency, amount, credit) {
-    summary.textContent = currency + number.format(amount) + " 可獲得 " + number.format(credit) + " Cash。"
-  }
+  function connectRegion(region, summaryId, priceLabel) {
+    if (!region) return null
 
-  for (const choice of choices) {
-    choice.addEventListener("click", () => {
-      custom.value = ""
-      custom.removeAttribute("aria-invalid")
+    const choices = [...region.querySelectorAll("button[data-credit]")]
+    const summary = document.getElementById(summaryId)
+    let active = null
+
+    function select(choice) {
+      active = choice
       for (const item of choices) item.setAttribute("aria-pressed", String(item === choice))
-      selectQuote("USD", Number(choice.dataset.usd))
-      show("USD$", Number(choice.dataset.usd), Number(choice.dataset.credit))
-    })
+      summary.textContent = `${priceLabel(choice.dataset)} 可獲得 ${number.format(Number(choice.dataset.credit))} Cash。`
+    }
+
+    for (const choice of choices) choice.addEventListener("click", () => select(choice))
+    if (choices.length) select(choices[0])
+    return () => active
   }
 
-  custom.addEventListener("input", () => {
-    for (const item of choices) item.setAttribute("aria-pressed", "false")
-    const value = custom.value.trim()
-    const amount = Number(value)
-    const valid = /^\d+$/.test(value) && Number.isSafeInteger(amount) && amount >= min && amount <= max
-    if (valid || !value) custom.removeAttribute("aria-invalid")
-    else custom.setAttribute("aria-invalid", "true")
-    selectQuote(valid ? "TWD" : null, amount)
-    if (valid) show("NT$", amount, taiwanQuotes.get(amount) ?? amount * rate)
-    else if (!value) summary.textContent = "請選擇方案或輸入自訂金額。"
-    else if (amount > max) summary.textContent = "請輸入未超過試算上限的整數金額。"
-    else summary.textContent = `請輸入 NT$${number.format(min)} 以上的整數金額。`
+  const overseasChoice = connectRegion(overseas, "shop-cash-total",
+    ({ usd, twdEstimate }) => `USD$${usd}（約 NT$${twdEstimate}）`)
+  connectRegion(taiwan, "shop-cash-taiwan-total", ({ twd }) => `NT$${twd}`)
+
+  if (!checkout || !overseasChoice?.()) return
+  checkout.disabled = false
+  checkout.addEventListener("click", () => {
+    const url = new URL("/register/cash/", portalUrl)
+    url.search = new URLSearchParams({ currency: "USD", amount: overseasChoice().dataset.usd })
+    location.assign(url.href)
   })
 }
 

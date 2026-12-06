@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1">
   <link rel="stylesheet" href="member-equipment.css?v=4">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
-  <script src="portal.js?v=release-015-r6-1-cash-sandbox-1" defer></script>
+  <script src="portal.js?v=release-015-r6-1-cash-sandbox-1-cash-regions-1" defer></script>
   <script src="register.js?v=public-1" defer></script>
   <script type="module" src="member-equipment.js?v=7"></script>
 </head>
@@ -249,23 +249,34 @@
         <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
           <h1 id="shop-title" tabindex="-1">商城</h1>
           <article class="portal-notice shop-cash" aria-labelledby="shop-cash-title">
-            <h2 id="shop-cash-title">Cash 儲值</h2>
-            <fieldset class="cash-fieldset" id="shop-cash-estimate" data-cash-rate="3">
+            <h2 id="shop-cash-title">Cash 儲值 海外</h2>
+            <fieldset class="cash-fieldset" id="shop-cash-estimate">
               <legend>金額試算</legend>
               <div class="cash-plan-grid shop-cash-plans">
-                <button class="cash-plan" type="button" data-usd="1" data-ntd="33" data-ntd-credit="100" data-credit="800" aria-pressed="true"><span>USD$1</span><strong>800 Cash</strong></button>
-                <button class="cash-plan" type="button" data-usd="3" data-ntd="100" data-ntd-credit="350" data-credit="2800" aria-pressed="false"><span>USD$3</span><strong>2,800 Cash</strong></button>
-                <button class="cash-plan" type="button" data-usd="6" data-ntd="200" data-ntd-credit="750" data-credit="6000" aria-pressed="false"><span>USD$6</span><strong>6,000 Cash</strong></button>
-                <button class="cash-plan" type="button" data-usd="15" data-ntd="500" data-ntd-credit="2000" data-credit="16000" aria-pressed="false"><span>USD$15</span><strong>16,000 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="1" data-twd-estimate="33" data-credit="800" aria-pressed="true"><span>USD$1</span><small>約 NT$33</small><strong>800 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="3" data-twd-estimate="99" data-credit="2800" aria-pressed="false"><span>USD$3</span><small>約 NT$99</small><strong>2,800 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="6" data-twd-estimate="198" data-credit="6000" aria-pressed="false"><span>USD$6</span><small>約 NT$198</small><strong>6,000 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="15" data-twd-estimate="496" data-credit="16000" aria-pressed="false"><span>USD$15</span><small>約 NT$496</small><strong>16,000 Cash</strong></button>
               </div>
-              <label for="shop-cash-amount">自訂金額（新台幣）</label>
-              <input id="shop-cash-amount" type="text" inputmode="numeric" autocomplete="off" maxlength="9"
-                data-min="33" data-max="715827882" aria-describedby="shop-cash-rate shop-cash-total">
-              <p id="shop-cash-rate" class="cash-hint">最低 NT$33。其他整數金額每 NT$1 可兌換 3 Cash。</p>
-              <p id="shop-cash-total" role="status">USD$1 可獲得 800 Cash。</p>
+              <p id="shop-cash-total" role="status">USD$1（約 NT$33）可獲得 800 Cash。</p>
+              <p class="cash-hint">台幣約值依臺灣銀行 2026/12/04 美元即期賣出匯率 USD$1 ≈ NT$33.07 換算。</p>
             </fieldset>
             <button class="register-button" id="shop-cash-open" type="button" disabled>前往儲值</button>
             <p class="cash-hint">PayPal Sandbox 測試，正式收款尚未開放。</p>
+          </article>
+          <article class="portal-notice shop-cash" aria-labelledby="shop-cash-taiwan-title">
+            <h2 id="shop-cash-taiwan-title">Cash 儲值 台灣</h2>
+            <fieldset class="cash-fieldset" id="shop-cash-taiwan">
+              <legend>台幣方案</legend>
+              <div class="cash-plan-grid shop-cash-plans">
+                <button class="cash-plan" type="button" data-usd="1" data-twd="33" data-credit="800" aria-pressed="true"><span>NT$33</span><strong>800 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="3" data-twd="99" data-credit="2800" aria-pressed="false"><span>NT$99</span><strong>2,800 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="6" data-twd="198" data-credit="6000" aria-pressed="false"><span>NT$198</span><strong>6,000 Cash</strong></button>
+                <button class="cash-plan" type="button" data-usd="15" data-twd="496" data-credit="16000" aria-pressed="false"><span>NT$496</span><strong>16,000 Cash</strong></button>
+              </div>
+              <p id="shop-cash-taiwan-total" role="status">NT$33 可獲得 800 Cash。</p>
+            </fieldset>
+            <p class="cash-hint">台灣方案目前開放查看，Gank／LINE Pay 結帳尚未開放。</p>
           </article>
         </section>
         <section class="portal-view" data-panel="support" aria-labelledby="support-title" hidden>
