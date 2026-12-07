@@ -226,6 +226,7 @@ h1 { margin: 0; color: #ffdc55; font-size: clamp(2rem, 5vw, 3rem); letter-spacin
 .download-button:hover { background: linear-gradient(#3189c9, #165b94 55%, #10436e); }
 .download-button:focus-visible { outline: 2px solid #ffdc55; outline-offset: 2px; }
 .download-tool { font-size: clamp(.95rem, 2vw, 1.15rem); }
+.download-disclaimer { margin: 10px 0 0; color: #a9c4dc; font-size: .78rem; line-height: 1.6; }
 .download-notes {
   margin-top: 20px;
   padding: clamp(12px, 3vw, 20px);
