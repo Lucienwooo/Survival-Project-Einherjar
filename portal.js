@@ -1131,7 +1131,6 @@ function connectPlayerPortal() {
 
 function connectShopCashEstimate() {
   const overseas = document.querySelector("#shop-cash-estimate")
-  const taiwan = document.querySelector("#shop-cash-taiwan")
   const checkout = document.querySelector("#shop-cash-open")
   const number = new Intl.NumberFormat("zh-TW")
 
@@ -1155,7 +1154,6 @@ function connectShopCashEstimate() {
 
   const overseasChoice = connectRegion(overseas, "shop-cash-total",
     ({ usd, twdEstimate }) => `USD$${usd}（約 NT$${twdEstimate}）`)
-  connectRegion(taiwan, "shop-cash-taiwan-total", ({ twd }) => `NT$${twd}`)
 
   if (!checkout || !overseasChoice?.()) return
   checkout.disabled = false
