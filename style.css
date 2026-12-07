@@ -514,3 +514,17 @@ input {
 .portal-figure { margin: 12px 0; }
 .portal-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
 .portal-steps { margin: 8px 0; padding-left: 1.4em; color: #bcd6ed; line-height: 1.75; }
+
+/* Taiwan Cash plan payment labels */
+.cash-taiwan-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.cash-taiwan-title { flex: 0 0 auto; }
+.cash-taiwan-title > span { display: block; }
+.portal-notice .cash-payment-methods { flex: 1 1 310px; text-align: center; margin: 0; color: #e6f4ff; font-size: clamp(.88rem, 1.4vw, 1.05rem); font-weight: 700; line-height: 1.65; }
+.cash-payment-methods > span { white-space: nowrap; }
+.cash-payment-methods .payment-line { color: #40ed68; }
+.cash-payment-methods .payment-paypal { color: #4f7ddd; }
+.cash-payment-methods .payment-apple { color: #8fd7ff; }
+.cash-payment-methods .payment-google { color: #2ca76b; }
+@media (max-width: 560px) {
+  .portal-notice .cash-payment-methods { flex-basis: 100%; text-align: start; }
+}

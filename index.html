@@ -6,7 +6,7 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1-eco2-gank-links-1-tool-1">
+  <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1-eco2-gank-links-1-tool-1-payment-colors-1">
   <link rel="stylesheet" href="member-equipment.css?v=4">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
   <script src="portal.js?v=release-015-r9-2-cash-sandbox-1-cash-regions-1-gank-links-1" defer></script>
@@ -305,9 +305,14 @@
             <p class="cash-hint">PayPal 跨境儲值已開放。</p>
           </article>
           <article class="portal-notice shop-cash" aria-labelledby="shop-cash-taiwan-title">
-            <h2 id="shop-cash-taiwan-title">Cash 儲值 台灣</h2>
-            <fieldset class="cash-fieldset" id="shop-cash-taiwan">
-              <legend>台幣方案</legend>
+            <div class="cash-taiwan-heading">
+              <div class="cash-taiwan-title">
+                <h2 id="shop-cash-taiwan-title">Cash 儲值 台灣</h2>
+                <span id="shop-cash-taiwan-plan-label">台幣方案</span>
+              </div>
+              <p class="cash-payment-methods">（支援 <span class="payment-line">Line Pay</span> / <span class="payment-paypal">PayPal</span> / <span class="payment-apple">Apple Pay</span> / <span class="payment-google">Google Pay</span>）</p>
+            </div>
+            <fieldset class="cash-fieldset" id="shop-cash-taiwan" aria-labelledby="shop-cash-taiwan-plan-label">
               <div class="cash-plan-grid shop-cash-plans">
                 <a class="cash-plan cash-plan-link" data-usd="1" href="https://ganknow.com/services/120628-lucienwooo-spe-cash-800" target="_blank" rel="noopener noreferrer"><span>NT$35</span><strong>800 Cash</strong></a>
                 <a class="cash-plan cash-plan-link" data-usd="3" href="https://ganknow.com/services/120630-lucienwooo-spe-cash-2800" target="_blank" rel="noopener noreferrer"><span>NT$105</span><strong>2,800 Cash</strong></a>
@@ -315,7 +320,7 @@
                 <a class="cash-plan cash-plan-link" data-usd="15" href="https://ganknow.com/services/120632-lucienwooo-spe-cash-16000" target="_blank" rel="noopener noreferrer"><span>NT$521</span><strong>16,000 Cash</strong></a>
               </div>
             </fieldset>
-            <p class="cash-hint">台幣換算僅供參考，實際金額以 Gank 平台結帳顯示為準。</p>
+            <p class="cash-hint">台幣換算僅供參考，實際金額與可用付款方式以 Gank 平台結帳顯示為準。</p>
           </article>
         </section>
         <section class="portal-view" data-panel="support" aria-labelledby="support-title" hidden>
