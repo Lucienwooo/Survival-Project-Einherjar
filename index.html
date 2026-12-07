@@ -6,7 +6,7 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1-eco1">
+  <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1-eco2">
   <link rel="stylesheet" href="member-equipment.css?v=4">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
   <script src="portal.js?v=release-015-r9-2-cash-sandbox-1-cash-regions-1" defer></script>
@@ -183,7 +183,7 @@
           </article>
           <article class="portal-notice" aria-labelledby="chest-event-title">
             <h2 id="chest-event-title">寶箱隨機事件</h2>
-            <p>拉格納與比約恩採相同規則。每開一個寶箱都會獨立抽一次倍率，結果只會是下表其中一種，不疊加，也沒有保底。</p>
+            <p>每開一個寶箱都會獨立抽一次倍率，結果只會是下表其中一種，不疊加，也沒有保底。</p>
             <div class="ecology-table" role="region" aria-label="寶箱彩金倍率" tabindex="0">
               <table>
                 <thead><tr><th scope="col">結果</th><th scope="col">機率</th><th scope="col">備註</th></tr></thead>
@@ -196,11 +196,11 @@
                 </tbody>
               </table>
             </div>
-            <p>開出 10 倍時，全頻道會顯示「『系統』玩家：xxxx，開出10倍彩金寶箱！」。寶箱只發放彩金，不計經驗。</p>
+            <p>開出 10 倍時，全頻道會顯示「『系統』玩家：xxxx，開出10倍彩金寶箱！」。寶箱只發放彩金，不計經驗。在任務 1 至 5 的關卡中，寶箱彩金會計入每局彩金上限。</p>
           </article>
           <article class="portal-notice" aria-labelledby="fusion-notice-title">
             <h2 id="fusion-notice-title">裝備合成公告</h2>
-            <p>等級合成成功到 8 等或 9 等時會全頻道公告，格式為「『系統』玩家：玩家名稱，成功合成水魔8！」。目前 8 等與 9 等的公告都以系統公告的顏色顯示，綠字與紅字的區分會在之後的更新加入。</p>
+            <p>等級合成成功到 8 等或 9 等時會全頻道公告，格式為「『系統』玩家：玩家名稱，成功合成水魔8！」。公告以綠色「系統」標籤顯示，與 GM 公告區分。</p>
             <div class="ecology-table" role="region" aria-label="合成公告的裝備簡稱" tabindex="0">
               <table>
                 <thead><tr><th scope="col">類別</th><th scope="col">公告中的簡稱</th></tr></thead>
@@ -213,9 +213,37 @@
             </div>
           </article>
           <article class="portal-notice" aria-labelledby="monster-reward-title">
-            <h2 id="monster-reward-title">怪物獎勵分配</h2>
-            <p>任務關卡的獎勵依關卡總額分配。小怪分為前半段與後半段，後半段的總額較高；同一段內每隻怪物的獎勵會隨機浮動，有高有低，各段總額不變。頭目另外計算，不受浮動影響。</p>
-            <p>多人任務的獎勵依各玩家對該怪物造成的傷害比例分配。</p>
+            <h2 id="monster-reward-title">任務關卡獎勵（任務 1 至 5）</h2>
+            <p>地宮、森林、火焰任務 1 至 5 採每場總額制：每場開始時在下表範圍內隨機決定該場的經驗與彩金總額，由該關全部怪物（含頭目）分配。頭目分得最多；小怪分為前半段與後半段，後半段較高，同一段內每隻怪物有高有低。經驗與彩金同值。</p>
+            <div class="ecology-table" role="region" aria-label="任務關卡每場總額" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">任務</th><th scope="col">每場總額（新手）</th><th scope="col">每局上限（一般）</th><th scope="col">每局上限（持有超銀）</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">任務 1</th><td>100,000 至 110,000</td><td>110,000</td><td>330,000</td></tr>
+                  <tr><th scope="row">任務 2</th><td>160,000 至 176,000</td><td>176,000</td><td>528,000</td></tr>
+                  <tr><th scope="row">任務 3</th><td>220,000 至 242,000</td><td>242,000</td><td>726,000</td></tr>
+                  <tr><th scope="row">任務 4</th><td>280,000 至 308,000</td><td>308,000</td><td>924,000</td></tr>
+                  <tr><th scope="row">任務 5</th><td>340,000 至 374,000</td><td>374,000</td><td>1,122,000</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>多人時依各玩家對該怪物造成的傷害比例分配。持有超銀時獲得 3 倍。每局上限為個人在單場可獲得的經驗與彩金上限。</p>
+            <p>任務 300 與終關禮包房不適用本表。</p>
+          </article>
+          <article class="portal-notice" aria-labelledby="quest-difficulty-title">
+            <h2 id="quest-difficulty-title">關卡難度</h2>
+            <p>任務 1 至 5 的房間，房主可在「開始」右側選擇難度。切換後其他玩家需重新準備，開始後不可更改；新房間預設為新手。任務 300 與終關禮包房不開放難度。</p>
+            <div class="ecology-table" role="region" aria-label="關卡難度" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">難度</th><th scope="col">獎勵倍率</th><th scope="col">怪物等級</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">新手</th><td>100%</td><td>任務 1 至 5 依序為 15、19、23、27、30 等</td></tr>
+                  <tr><th scope="row">英雄</th><td>120%</td><td>新手等級加 5 等（最高 32 等）</td></tr>
+                  <tr><th scope="row">史詩</th><td>140%</td><td>32 等</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>獎勵倍率同時套用在每場總額、每局上限、元素卡卡池與通關公會點數，計算後無條件捨去。怪物等級固定，不隨房主等級變動。</p>
           </article>
           <article class="portal-notice" aria-labelledby="quest-entry-title">
             <h2 id="quest-entry-title">任務關卡中途加入</h2>
@@ -225,7 +253,7 @@
           </article>
           <article class="portal-notice" aria-labelledby="market-rules-title">
             <h2 id="market-rules-title">個人商店搜尋（拍賣場）</h2>
-            <p>拉格納與比約恩共用同一份上架清單。可上架卡片與精靈，其他玩家可在大廳的個人商店搜尋購買。</p>
+            <p>可上架卡片與精靈，其他玩家可在大廳的個人商店搜尋購買。</p>
             <div class="ecology-table" role="region" aria-label="拍賣場規則" tabindex="0">
               <table>
                 <thead><tr><th scope="col">項目</th><th scope="col">規則</th></tr></thead>
@@ -241,36 +269,21 @@
             <p>不能購買自己上架的商品；背包已滿時無法購買。賣家離線時成交的彩金會直接入帳，下次登入即可看到。</p>
           </article>
           <article class="portal-notice" aria-labelledby="quest-resource-title">
-            <h2 id="quest-resource-title">一般任務資源上限</h2>
-            <p>拉格納與比約恩採相同規則。擊殺掉落的水、火、土、風精靈卡由同房玩家共用每場上限。每次有效擊殺有機會發放 1 張給擊殺者，實際張數取決於有效擊殺數與掉落結果。</p>
-            <div class="ecology-table" role="region" aria-label="一般任務資源上限" tabindex="0">
+            <h2 id="quest-resource-title">任務關卡元素卡</h2>
+            <p>任務 1 至 5 中，水、火、土、風元素卡改為每人每局各自的卡池，不再由同房玩家共用。卡片隨關卡進度由擊殺取得；通關時進度達 99% 且自己有有效擊殺，會補滿卡池。</p>
+            <div class="ecology-table" role="region" aria-label="任務關卡元素卡卡池" tabindex="0">
               <table>
-                <thead><tr><th scope="col">關卡</th><th scope="col">每場精靈卡硬上限</th><th scope="col">地圖固定配置的理論最多</th></tr></thead>
+                <thead><tr><th scope="col">任務</th><th scope="col">每人每局卡池（一般）</th><th scope="col">每人每局卡池（持有超銀）</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">地牢 01</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">地牢 02</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">地牢 03</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">地牢 04</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">地牢 05（古代龍）</th><td>100 張</td><td>待確認</td></tr>
-                </tbody>
-                <tbody>
-                  <tr><th scope="row">森林 01</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">森林 02</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">森林 03</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">森林 04</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">森林 05</th><td>100 張</td><td>33 張</td></tr>
-                </tbody>
-                <tbody>
-                  <tr><th scope="row">火焰 01</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">火焰 02</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">火焰 03</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">火焰 04</th><td>100 張</td><td>33 張</td></tr>
-                  <tr><th scope="row">火焰 05</th><td>100 張</td><td>33 張</td></tr>
+                  <tr><th scope="row">任務 1</th><td>25 張</td><td>50 張</td></tr>
+                  <tr><th scope="row">任務 2</th><td>35 張</td><td>70 張</td></tr>
+                  <tr><th scope="row">任務 3</th><td>45 張</td><td>90 張</td></tr>
+                  <tr><th scope="row">任務 4</th><td>55 張</td><td>110 張</td></tr>
+                  <tr><th scope="row">任務 5</th><td>65 張</td><td>130 張</td></tr>
                 </tbody>
               </table>
             </div>
-            <p>固定配置的理論數假設地圖列出的可計算對象都被首次擊殺，而且每次都掉落精靈卡。額外腳本事件另計。</p>
-            <p>經驗與彩金目前未查到依一般關卡設定的固定每場上限。特殊任務、活動及競技模式的資源上限仍待確認。</p>
+            <p>上表為新手難度，英雄與史詩再乘上難度倍率。四種屬性的比例每人每局隨機決定，每種約佔 15% 至 30%。</p>
           </article>
         </section>
         <section class="portal-view" data-panel="shop" aria-labelledby="shop-title" hidden>
