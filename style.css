@@ -503,3 +503,7 @@ input {
 .guild-emblem-inline { width: 24px; height: 26px; margin-inline-end: 8px; vertical-align: middle; image-rendering: pixelated; }
 .guild-emblem-preview canvas { display: block; width: 48px; height: 52px; margin-bottom: 8px; image-rendering: pixelated; }
 .guild-actions .register-button:disabled { opacity: .66; cursor: default; }
+.portal-notice h3 { margin: 18px 0 0; font-size: 1.02rem; color: #e6f4ff; }
+.portal-figure { margin: 12px 0; }
+.portal-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
+.portal-steps { margin: 8px 0; padding-left: 1.4em; color: #bcd6ed; line-height: 1.75; }

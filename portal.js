@@ -31,6 +31,18 @@ const portalNews = {
   ],
   updates: [
     {
+      slug: "scroll-presets-guide", date: "2026-12-07", title: "卷軸組合使用方式",
+      summary: "卷軸商店的 A、B、存按鈕可以把常用卷軸存成兩組，一鍵換上。",
+      body: [
+        { image: "assets/scroll-presets.png", alt: "卷軸商店視窗，右上角有 A、B、存三顆按鈕", width: 809, height: 558 },
+        "卷軸組合，使用方式：",
+        "點擊「存」，選擇要儲存的卷軸。",
+        "再次點擊 A，即儲存為 A 組。",
+        "B 組以此類推。",
+        "之後在卷軸商店點擊 A 或 B，就會換上該組已儲存的卷軸。完整說明可在「生態」分頁的「SPE 獨創功能」查看。",
+      ],
+    },
+    {
       slug: "spe-0-1-5-r9", date: "2026-12-07", title: "SPE 0.1.5-r9 更新",
       summary: "伺服器整併到第三頻道「艾恩海爾」、新增關卡難度（新手／英雄／史詩）與新的關卡獎勵規則，並修正卷軸商店與佔領公會名稱顯示。",
       body: [
@@ -333,6 +345,19 @@ const portalNews = {
   ],
 }
 
+function makeNewsBlock(item) {
+  if (typeof item === "string") return makeNode("p", item)
+  const figure = makeNode("figure")
+  figure.className = "portal-figure"
+  const image = makeNode("img")
+  image.src = item.image
+  image.alt = item.alt
+  image.width = item.width
+  image.height = item.height
+  figure.append(image)
+  return figure
+}
+
 function makeNode(tag, text) {
   const node = document.createElement(tag)
   if (text !== undefined) node.textContent = text
@@ -362,7 +387,7 @@ function homeNewsView(requested) {
   const date = document.querySelector("#news-entry-date")
   date.textContent = news.date
   date.dateTime = news.date
-  document.querySelector("#news-entry-body").replaceChildren(...news.body.map(text => makeNode("p", text)))
+  document.querySelector("#news-entry-body").replaceChildren(...news.body.map(makeNewsBlock))
   document.querySelector("#news-entry-back").href = "#" + category
   return "news-entry"
 }

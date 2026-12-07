@@ -6,10 +6,10 @@
   <meta name="description" content="Survival Project: Einherjar（SPE）官方首頁，提供帳號申請與 Discord 社群入口。">
   <title>Survival Project: Einherjar｜官方首頁</title>
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1">
+  <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1-eco1">
   <link rel="stylesheet" href="member-equipment.css?v=4">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
-  <script src="portal.js?v=release-015-r9-1-cash-sandbox-1-cash-regions-1" defer></script>
+  <script src="portal.js?v=release-015-r9-2-cash-sandbox-1-cash-regions-1" defer></script>
   <script src="register.js?v=public-1" defer></script>
   <script type="module" src="member-equipment.js?v=7"></script>
 </head>
@@ -154,6 +154,33 @@
         </section>
         <section class="portal-view" data-panel="ecology" aria-labelledby="ecology-title" hidden>
           <h1 id="ecology-title" tabindex="-1">生態</h1>
+          <article class="portal-notice" aria-labelledby="spe-original-title">
+            <h2 id="spe-original-title">SPE 獨創功能</h2>
+            <p>以下是 SPE 自行開發、原版遊戲沒有的功能。</p>
+            <h3 id="scroll-presets-title">卷軸組合</h3>
+            <p>卷軸商店右上角的 A、B、存三顆按鈕，可以把常用的三張卷軸存成兩組，之後一鍵換上。</p>
+            <figure class="portal-figure"><img src="assets/scroll-presets.png" alt="卷軸商店視窗，右上角有 A、B、存三顆按鈕" width="809" height="558" loading="lazy"></figure>
+            <ol class="portal-steps">
+              <li>點擊「存」，選擇要儲存的卷軸。</li>
+              <li>再次點擊 A，即儲存為 A 組。</li>
+              <li>B 組以此類推。</li>
+            </ol>
+            <p>之後在卷軸商店點擊 A 或 B，就會換上該組已儲存的卷軸。</p>
+            <h3 id="world-chat-title">世界頻聊天室</h3>
+            <p>跨頻道的聊天室，隨 SPE.exe 與遊戲一起啟動，登入後在選頻畫面就能使用；進出房間、商店或返回選頻畫面時都會保留。</p>
+            <div class="ecology-table" role="region" aria-label="世界頻聊天室功能" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">項目</th><th scope="col">說明</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">分頁</th><td>世界、交易、公會、密語，可分別設定通知，未讀時顯示紅點</td></tr>
+                  <tr><th scope="row">開啟與收合</th><td>點擊遊戲左下角的泡泡展開或收合；泡泡可按右鍵關閉，在遊戲內按 F1 重新顯示</td></tr>
+                  <tr><th scope="row">密語</th><td>點選訊息中的 ID，自動填入密語對象</td></tr>
+                  <tr><th scope="row">視窗</th><td>可拖曳移動與調整大小，可在齒輪設定調整透明度、配色與是否跨程式置頂</td></tr>
+                  <tr><th scope="row">顯示內容</th><td>顯示玩家的遊戲 ID 與臺灣時間</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
           <article class="portal-notice" aria-labelledby="chest-event-title">
             <h2 id="chest-event-title">寶箱隨機事件</h2>
             <p>拉格納與比約恩採相同規則。每開一個寶箱都會獨立抽一次倍率，結果只會是下表其中一種，不疊加，也沒有保底。</p>
