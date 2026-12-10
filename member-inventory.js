@@ -40,11 +40,20 @@ if (root) {
     })
   }
 
-  function formatGoldForce(value) {
-    const days = Number(value)
-    if (days >= 6000) return "永久"
-    if (!days) return "—"
-    return `${number.format(days)} 天`
+  function formatGoldLabel(card) {
+    const days = Number(card?.gold_force)
+    const gold = Boolean(card?.gold_active || card?.gold_expired || days > 0)
+    if (!gold) return ""
+    if (days >= 6000) return "黃金永久"
+    return `黃金${number.format(Math.max(0, days))}天`
+  }
+
+  function formatCardBadge(card) {
+    const gold = formatGoldLabel(card)
+    if (gold) return gold
+    if (["magic", "weapon", "armor"].includes(card?.group)) return `Lv.${card.level}`
+    if (card?.group === "pet") return "寵物"
+    return "功能卡"
   }
 
   function setStatus(message, error = false) {
@@ -100,7 +109,9 @@ if (root) {
       ["類別", card.category || card.group || "—"],
       ["卡片類型", card.kind || "—"],
       ["等級", `Lv.${card.level}`],
-      [card.group === "pet" ? "使用次數" : "黃金力量", formatGoldForce(card.gold_force)],
+      [card.group === "pet" ? "使用次數" : "黃金期限", card.group === "pet"
+        ? (Number(card.gold_force) >= 6000 ? "永久" : `${number.format(Number(card.gold_force) || 0)} 次`)
+        : (formatGoldLabel(card) || "非金卡")],
       ["背包欄位", card.slot >= 0 ? `第 ${card.slot + 1} 格` : "—"],
       ["狀態", card.equipped_by?.length ? `已裝備（${card.equipped_by.join("、")}）` : "未裝備"]
     ]
@@ -131,14 +142,23 @@ if (root) {
     if (!card) {
       cell.setAttribute("aria-label", `第 ${slot + 1} 格，空白`)
       const empty = text("span", undefined, "member-inventory-card-art is-empty")
+      const image = document.createElement("img")
+      image.src = new URL("./member-art/blank.png", location.href).href
+      image.alt = "未啟用卡牌位置"
+      image.loading = "lazy"
+      image.decoding = "async"
+      image.addEventListener("error", () => image.remove(), { once: true })
+      empty.append(image)
       cell.append(empty)
       return cell
     }
     const button = text("button", undefined, "member-inventory-card")
     button.type = "button"
     button.dataset.equipped = String(Boolean(card.equipped_by?.length))
-    button.setAttribute("aria-label", `${card.name}，Lv.${card.level}`)
-    button.title = `${card.name}｜Lv.${card.level}｜黃金力量 ${formatGoldForce(card.gold_force)}`
+    const badge = formatCardBadge(card)
+    button.dataset.gold = String(Boolean(formatGoldLabel(card)))
+    button.setAttribute("aria-label", `${card.name}，${badge}`)
+    button.title = `${card.name}｜${badge}`
     const art = text("span", undefined, "member-inventory-card-art")
     if (card.image) {
       const image = document.createElement("img")
@@ -151,7 +171,9 @@ if (root) {
     } else {
       art.classList.add("is-empty")
     }
-    button.append(art, text("span", card.name, "member-inventory-card-name"), text("span", `Lv.${card.level}`, "member-inventory-card-level"))
+    const level = text("span", badge, "member-inventory-card-level")
+    level.dataset.gold = String(Boolean(formatGoldLabel(card)))
+    button.append(art, text("span", card.name, "member-inventory-card-name"), level)
     button.addEventListener("click", () => showDetail(card))
     cell.append(button)
     return cell
