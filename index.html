@@ -8,10 +8,12 @@
   <link rel="icon" href="assets/favicon.ico?v=spe-1" type="image/x-icon">
   <link rel="stylesheet" href="style.css?v=release-014-guild-emblem-1-eco2-gank-links-1-tool-1-payment-colors-1">
   <link rel="stylesheet" href="member-equipment.css?v=4">
+  <link rel="stylesheet" href="member-inventory.css?v=1">
   <link rel="stylesheet" href="member-sidebar.css?v=1">
   <script src="portal.js?v=release-016-r2-2-cash-sandbox-1-cash-regions-1-gank-links-1" defer></script>
   <script src="register.js?v=public-1" defer></script>
   <script type="module" src="member-equipment.js?v=7"></script>
+  <script type="module" src="member-inventory.js?v=1"></script>
 </head>
 <body>
   <div class="launcher">
@@ -147,6 +149,24 @@
         <section class="portal-view" data-panel="member" aria-labelledby="member-title" hidden>
           <h1 id="member-title" tabindex="-1">會員</h1>
           <div id="member-equipment" hidden></div>
+          <section id="member-inventory" class="member-inventory" aria-labelledby="member-inventory-title" hidden>
+            <header class="member-inventory-header">
+              <div>
+                <h2 id="member-inventory-title">我的卡片</h2>
+                <p id="member-inventory-summary">登入後讀取背包資料。</p>
+              </div>
+              <button id="member-inventory-refresh" class="member-inventory-refresh" type="button">重新整理</button>
+            </header>
+            <p id="member-inventory-status" class="member-inventory-status" role="status" aria-live="polite"></p>
+            <div id="member-inventory-tabs" class="member-inventory-tabs" role="tablist" aria-label="背包分頁"></div>
+            <div class="member-inventory-layout">
+              <div id="member-inventory-grid" class="member-inventory-grid" role="grid" aria-label="卡片背包"></div>
+              <aside id="member-inventory-detail" class="member-inventory-detail" aria-live="polite">
+                <p class="member-inventory-empty-detail">選取卡片即可查看等級、黃金力量、技能與裝備位置。</p>
+              </aside>
+            </div>
+            <p class="member-inventory-note">此區只讀取目前帳號資料，不提供刪除、轉移或修改卡片功能；資料約每 30 秒同步一次。</p>
+          </section>
           <div class="portal-notice" id="member-access">
             <h2>帳號概覽</h2>
             <p id="member-access-message">請使用左側欄位，以遊戲登入帳號登入。</p>
